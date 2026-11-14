@@ -1,0 +1,288 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="bt-q03" name="Q03  Последовательность · Конкурирующее начало работы">
+    <mxGraphModel dx="1720" dy="1049" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2064" pageHeight="1049" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Q03-1" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="50.4" y="78" width="1963.2" height="940" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-2" value="&lt;b&gt;sd&lt;/b&gt; Конкурирующее начало работы" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=#FFFFFF;strokeColor=#000000;align=left;spacing=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="50.4" y="78" width="360" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-81" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=none;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="76.8" y="788" width="1910.4" height="139" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-82" value="&lt;b&gt;opt&lt;/b&gt;" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="76.8" y="788" width="68.4" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-3" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=none;strokeColor=none;container=1;recursiveResize=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="67.2" y="124" width="249.6" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-4" value="Первый разработчик" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=14;" vertex="1" parent="Q03-3">
+          <mxGeometry x="0" y="0" width="249.6" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-5" value="" edge="1" parent="Q03-3" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=none;dashed=1;strokeWidth=1;strokeColor=#000000;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="124.8" y="49" as="sourcePoint" />
+            <mxPoint x="124.8" y="865" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q03-6" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=none;strokeColor=none;container=1;recursiveResize=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="403.2" y="124" width="249.6" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-7" value="Второй разработчик" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=14;" vertex="1" parent="Q03-6">
+          <mxGeometry x="0" y="0" width="249.6" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-8" value="" edge="1" parent="Q03-6" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=none;dashed=1;strokeWidth=1;strokeColor=#000000;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="124.8" y="49" as="sourcePoint" />
+            <mxPoint x="124.8" y="865" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q03-9" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=none;strokeColor=none;container=1;recursiveResize=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="739.2" y="124" width="249.6" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-10" value="Пользовательский интерфейс" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=14;" vertex="1" parent="Q03-9">
+          <mxGeometry x="0" y="0" width="249.6" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-11" value="" edge="1" parent="Q03-9" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=none;dashed=1;strokeWidth=1;strokeColor=#000000;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="124.8" y="49" as="sourcePoint" />
+            <mxPoint x="124.8" y="865" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q03-12" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=none;strokeColor=none;container=1;recursiveResize=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1075.2" y="124" width="249.6" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-13" value="Управление тикетами" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=14;" vertex="1" parent="Q03-12">
+          <mxGeometry x="0" y="0" width="249.6" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-14" value="" edge="1" parent="Q03-12" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=none;dashed=1;strokeWidth=1;strokeColor=#000000;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="124.8" y="49" as="sourcePoint" />
+            <mxPoint x="124.8" y="865" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q03-15" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=none;strokeColor=none;container=1;recursiveResize=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1411.2" y="124" width="249.6" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-16" value="Проверка доступа" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=14;" vertex="1" parent="Q03-15">
+          <mxGeometry x="0" y="0" width="249.6" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-17" value="" edge="1" parent="Q03-15" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=none;dashed=1;strokeWidth=1;strokeColor=#000000;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="124.8" y="49" as="sourcePoint" />
+            <mxPoint x="124.8" y="865" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q03-18" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=none;strokeColor=none;container=1;recursiveResize=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1747.2" y="124" width="249.6" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-19" value="Ведение истории изменений" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=14;" vertex="1" parent="Q03-18">
+          <mxGeometry x="0" y="0" width="249.6" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-20" value="" edge="1" parent="Q03-18" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=none;dashed=1;strokeWidth=1;strokeColor=#000000;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="124.8" y="49" as="sourcePoint" />
+            <mxPoint x="124.8" y="865" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q03-21" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-3">
+          <mxGeometry x="123.6" y="102" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-22" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-9">
+          <mxGeometry x="123.6" y="102" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-23" value="" edge="1" parent="1" source="Q03-21" target="Q03-22" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=block;endFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-24" value="Подтвердить начало работы" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="202.8" y="196" width="650.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-25" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-6">
+          <mxGeometry x="123.6" y="146" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-26" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-9">
+          <mxGeometry x="123.6" y="146" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-27" value="" edge="1" parent="1" source="Q03-25" target="Q03-26" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=block;endFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-28" value="Подтвердить действие по той же версии тикета" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="538.8" y="240" width="314.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-29" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-9">
+          <mxGeometry x="123.6" y="190" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-30" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="190" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-31" value="" edge="1" parent="1" source="Q03-29" target="Q03-30" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=block;endFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-32" value="Начать работу от имени первого разработчика" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="874.8" y="284" width="314.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-33" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-9">
+          <mxGeometry x="123.6" y="234" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-34" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="234" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-35" value="" edge="1" parent="1" source="Q03-33" target="Q03-34" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=block;endFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-36" value="Начать работу от имени второго разработчика" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="874.8" y="328" width="314.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-37" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="278" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-38" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-15">
+          <mxGeometry x="123.6" y="278" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-39" value="" edge="1" parent="1" source="Q03-37" target="Q03-38" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=block;endFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-40" value="Проверить роль и доступ каждого участника" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1210.8" y="372" width="314.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-41" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-15">
+          <mxGeometry x="123.6" y="322" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-42" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="322" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-43" value="" edge="1" parent="1" source="Q03-41" target="Q03-42" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-44" value="Доступ подтвержден" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1210.8" y="416" width="314.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-45" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="366" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-46" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="387" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-47" value="" edge="1" parent="1" source="Q03-45" target="Q03-46" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=block;endFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1302" y="491" />
+              <mxPoint x="1302" y="512" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q03-48" value="Назначить первого исполнителя" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1210.8" y="466" width="277.2" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-49" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="410" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-50" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-18">
+          <mxGeometry x="123.6" y="410" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-51" value="" edge="1" parent="1" source="Q03-49" target="Q03-50" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=block;endFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-52" value="Записать начало работы" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1210.8" y="504" width="650.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-53" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="454" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-54" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-9">
+          <mxGeometry x="123.6" y="454" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-55" value="" edge="1" parent="1" source="Q03-53" target="Q03-54" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-56" value="Первое действие принято" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="874.8" y="548" width="314.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-57" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-9">
+          <mxGeometry x="123.6" y="498" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-58" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-3">
+          <mxGeometry x="123.6" y="498" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-59" value="" edge="1" parent="1" source="Q03-57" target="Q03-58" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-60" value="Показать тикет «В работе»" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="202.8" y="592" width="650.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-61" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="542" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-62" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="563" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-63" value="" edge="1" parent="1" source="Q03-61" target="Q03-62" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=block;endFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1302" y="667" />
+              <mxPoint x="1302" y="688" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q03-64" value="Обнаружить изменение тикета" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1210.8" y="642" width="277.2" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-65" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="586" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-66" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-9">
+          <mxGeometry x="123.6" y="586" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-67" value="" edge="1" parent="1" source="Q03-65" target="Q03-66" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-68" value="Отклонить устаревшее действие" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="874.8" y="680" width="314.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-69" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-9">
+          <mxGeometry x="123.6" y="630" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-70" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-6">
+          <mxGeometry x="123.6" y="630" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-71" value="" edge="1" parent="1" source="Q03-69" target="Q03-70" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-72" value="Показать актуальную карточку" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="538.8" y="724" width="314.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-73" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-9">
+          <mxGeometry x="123.6" y="728" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-74" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="728" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-75" value="" edge="1" parent="1" source="Q03-73" target="Q03-74" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;endArrow=block;endFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-76" value="Повторить подтверждение" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="874.8" y="822" width="314.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-77" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-12">
+          <mxGeometry x="123.6" y="772" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-78" value="" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;opacity=0;connectable=1;movable=0;resizable=0;" vertex="1" parent="Q03-9">
+          <mxGeometry x="123.6" y="772" width="2.4" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-79" value="" edge="1" parent="1" source="Q03-77" target="Q03-78" style="html=1;strokeColor=#000000;strokeWidth=1;edgeStyle=none;rounded=0;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontSize=13;fontColor=#000000;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-80" value="Вернуть прежний результат без повторного изменения" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=2;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="874.8" y="866" width="314.4" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="Q03-83" value="[первый разработчик подтверждает уже принятое действие снова]" style="html=1;whiteSpace=wrap;overflow=visible;fontFamily=Arial;fontColor=#000000;fontSize=15;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=2;fontSize=12;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="153.6" y="788" width="936" height="23" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
