@@ -1,0 +1,5549 @@
+components:
+  schemas:
+    Assign:
+      additionalProperties: false
+      properties:
+        assignee_id:
+          format: uuid
+          nullable: true
+          type: string
+        expected_revision:
+          minimum: 0
+          type: integer
+      required:
+        - expected_revision
+      type: object
+    Attachment:
+      additionalProperties: false
+      properties:
+        active:
+          type: boolean
+        file_name:
+          type: string
+        id:
+          format: uuid
+          type: string
+        media_type:
+          type: string
+        size:
+          maximum: 2.097152e+07
+          minimum: 0
+          type: integer
+      required:
+        - id
+        - file_name
+        - media_type
+        - size
+        - active
+      type: object
+    Attempt:
+      additionalProperties: false
+      properties:
+        author_id:
+          format: uuid
+          type: string
+        build:
+          maxLength: 200
+          type: string
+        comment:
+          maxLength: 5000
+          type: string
+        cycle_id:
+          format: uuid
+          type: string
+        deadline_snapshot:
+          format: date-time
+          nullable: true
+          type: string
+        id:
+          format: uuid
+          type: string
+        links:
+          items:
+            $ref: '#/components/schemas/Link'
+          minItems: 1
+          type: array
+        number:
+          minimum: 1
+          type: integer
+        review:
+          allOf:
+            - $ref: '#/components/schemas/Review'
+          nullable: true
+        submitted_at:
+          format: date-time
+          type: string
+        tag:
+          maxLength: 200
+          type: string
+        timing:
+          enum:
+            - FIRST_ON_TIME
+            - FIRST_LATE
+            - FIRST_WITHOUT_DEADLINE
+            - NOT_APPLICABLE
+          type: string
+      required:
+        - id
+        - cycle_id
+        - number
+        - author_id
+        - submitted_at
+        - deadline_snapshot
+        - timing
+        - links
+        - review
+      type: object
+    AttemptPage:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/Attempt'
+          type: array
+        next_cursor:
+          type: integer
+      required:
+        - items
+      type: object
+    Auth:
+      additionalProperties: false
+      properties:
+        access_token:
+          type: string
+        expires_in:
+          type: integer
+        token_type:
+          enum:
+            - Bearer
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+        - access_token
+        - token_type
+        - expires_in
+        - user
+      type: object
+    Cycle:
+      additionalProperties: false
+      properties:
+        closed_at:
+          format: date-time
+          nullable: true
+          type: string
+        current:
+          type: boolean
+        deadline:
+          format: date-time
+          nullable: true
+          type: string
+        first_submitted_at:
+          format: date-time
+          nullable: true
+          type: string
+        id:
+          format: uuid
+          type: string
+        number:
+          minimum: 1
+          type: integer
+        opened_at:
+          format: date-time
+          type: string
+        opened_by:
+          format: uuid
+          type: string
+        planning_reason:
+          type: string
+        reason:
+          type: string
+        release:
+          allOf:
+            - $ref: '#/components/schemas/Release'
+          nullable: true
+      required:
+        - id
+        - number
+        - current
+        - opened_by
+        - opened_at
+        - deadline
+        - first_submitted_at
+        - closed_at
+        - release
+      type: object
+    CyclePage:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/Cycle'
+          type: array
+        next_cursor:
+          type: integer
+      required:
+        - items
+      type: object
+    Error:
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        fields:
+          additionalProperties:
+            type: string
+          type: object
+        message:
+          type: string
+        request_id:
+          type: string
+      required:
+        - code
+        - message
+        - request_id
+      type: object
+    HistoryEvent:
+      additionalProperties: false
+      properties:
+        actor_id:
+          format: uuid
+          type: string
+        changes:
+          additionalProperties: true
+          type: object
+        id:
+          format: uuid
+          type: string
+        kind:
+          type: string
+        recorded_at:
+          format: date-time
+          type: string
+        revision:
+          type: integer
+        team_id:
+          format: uuid
+          type: string
+        ticket_id:
+          format: uuid
+          type: string
+      required:
+        - id
+        - team_id
+        - ticket_id
+        - revision
+        - actor_id
+        - kind
+        - changes
+        - recorded_at
+      type: object
+    HistoryPage:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/HistoryEvent'
+          type: array
+        next_cursor:
+          type: integer
+      required:
+        - items
+      type: object
+    Left:
+      additionalProperties: false
+      properties:
+        left:
+          type: boolean
+      required:
+        - left
+      type: object
+    Link:
+      additionalProperties: false
+      properties:
+        kind:
+          enum:
+            - COMMIT
+            - MR_PR
+          type: string
+        url:
+          format: uri
+          pattern: ^https://
+          type: string
+      required:
+        - kind
+        - url
+      type: object
+    Login:
+      additionalProperties: false
+      properties:
+        email:
+          format: email
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+      type: object
+    Member:
+      additionalProperties: false
+      properties:
+        active:
+          type: boolean
+        email:
+          format: email
+          type: string
+        is_owner:
+          type: boolean
+        name:
+          type: string
+        roles:
+          items:
+            enum:
+              - TESTER
+              - DEVELOPER
+            type: string
+          maxItems: 2
+          minItems: 1
+          type: array
+          uniqueItems: true
+        user_id:
+          format: uuid
+          type: string
+      required:
+        - user_id
+        - name
+        - roles
+        - is_owner
+        - active
+      type: object
+    MemberAdd:
+      additionalProperties: false
+      properties:
+        email:
+          format: email
+          type: string
+        expected_revision:
+          minimum: 0
+          type: integer
+        is_owner:
+          default: false
+          type: boolean
+        roles:
+          items:
+            enum:
+              - TESTER
+              - DEVELOPER
+            type: string
+          maxItems: 2
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+        - roles
+        - email
+        - expected_revision
+      type: object
+    MemberEdit:
+      additionalProperties: false
+      properties:
+        expected_revision:
+          minimum: 0
+          type: integer
+        is_owner:
+          default: false
+          type: boolean
+        roles:
+          items:
+            enum:
+              - TESTER
+              - DEVELOPER
+            type: string
+          maxItems: 2
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+        - roles
+        - expected_revision
+      type: object
+    Members:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/Member'
+          type: array
+        revision:
+          type: integer
+      required:
+        - items
+        - revision
+      type: object
+    Notification:
+      additionalProperties: false
+      properties:
+        created_at:
+          format: date-time
+          type: string
+        event_id:
+          format: uuid
+          type: string
+        id:
+          format: uuid
+          type: string
+        kind:
+          type: string
+        message:
+          type: string
+        read_at:
+          format: date-time
+          nullable: true
+          type: string
+        sequence:
+          minimum: 1
+          type: integer
+        team_id:
+          format: uuid
+          type: string
+        ticket_id:
+          format: uuid
+          type: string
+      required:
+        - id
+        - team_id
+        - ticket_id
+        - event_id
+        - sequence
+        - kind
+        - message
+        - created_at
+        - read_at
+      type: object
+    NotificationPage:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/Notification'
+          type: array
+        next_cursor:
+          type: integer
+        stream_cursor:
+          type: integer
+        unread_count:
+          type: integer
+      required:
+        - items
+        - unread_count
+        - stream_cursor
+      type: object
+    PasswordChange:
+      additionalProperties: false
+      properties:
+        current_password:
+          type: string
+        new_password:
+          maxLength: 128
+          minLength: 12
+          type: string
+      required:
+        - current_password
+        - new_password
+      type: object
+    Profile:
+      additionalProperties: false
+      properties:
+        email:
+          format: email
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+        teams:
+          items:
+            $ref: '#/components/schemas/Team'
+          type: array
+      required:
+        - id
+        - name
+        - email
+        - teams
+      type: object
+    Project:
+      additionalProperties: false
+      properties:
+        author_id:
+          format: uuid
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        description:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+        repositories:
+          items:
+            $ref: '#/components/schemas/Repository'
+          type: array
+        revision:
+          type: integer
+        team_id:
+          format: uuid
+          type: string
+      required:
+        - name
+        - description
+        - repositories
+        - id
+        - team_id
+        - author_id
+        - revision
+        - created_at
+      type: object
+    ProjectEdit:
+      additionalProperties: false
+      properties:
+        description:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        expected_revision:
+          minimum: 0
+          type: integer
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+        repositories:
+          items:
+            $ref: '#/components/schemas/Repository'
+          type: array
+      required:
+        - name
+        - description
+        - expected_revision
+      type: object
+    ProjectInput:
+      additionalProperties: false
+      properties:
+        description:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+        repositories:
+          items:
+            $ref: '#/components/schemas/Repository'
+          type: array
+      required:
+        - name
+        - description
+      type: object
+    ProjectPage:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/Project'
+          type: array
+        next_cursor:
+          type: string
+      required:
+        - items
+      type: object
+    Register:
+      additionalProperties: false
+      properties:
+        email:
+          format: email
+          type: string
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+        password:
+          maxLength: 128
+          minLength: 12
+          type: string
+      required:
+        - name
+        - email
+        - password
+      type: object
+    Release:
+      additionalProperties: false
+      properties:
+        published_date:
+          format: date
+          type: string
+        recorded_at:
+          format: date-time
+          type: string
+        recorded_by:
+          format: uuid
+          type: string
+        url:
+          type: string
+        version:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - version
+        - published_date
+        - recorded_by
+        - recorded_at
+      type: object
+    ReleaseInput:
+      additionalProperties: false
+      properties:
+        expected_revision:
+          minimum: 0
+          type: integer
+        published:
+          enum:
+            - true
+          type: boolean
+        published_date:
+          format: date
+          type: string
+        url:
+          type: string
+        version:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - version
+        - published_date
+        - published
+        - expected_revision
+      type: object
+    Reopen:
+      additionalProperties: false
+      properties:
+        deadline:
+          format: date-time
+          nullable: true
+          type: string
+        expected_revision:
+          minimum: 0
+          type: integer
+        planning_reason:
+          maxLength: 5000
+          type: string
+        reason:
+          maxLength: 5000
+          minLength: 1
+          type: string
+      required:
+        - reason
+        - expected_revision
+      type: object
+    Repository:
+      additionalProperties: false
+      properties:
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+        url:
+          format: uri
+          pattern: ^https://
+          type: string
+      required:
+        - name
+        - url
+      type: object
+    Review:
+      additionalProperties: false
+      properties:
+        author_id:
+          format: uuid
+          type: string
+        reason:
+          type: string
+        recorded_at:
+          format: date-time
+          type: string
+        result:
+          enum:
+            - ACCEPTED
+            - RETURNED
+          type: string
+      required:
+        - result
+        - author_id
+        - recorded_at
+      type: object
+    ReviewInput:
+      additionalProperties: false
+      properties:
+        expected_revision:
+          minimum: 0
+          type: integer
+        reason:
+          description: Required and nonblank for RETURNED.
+          maxLength: 5000
+          type: string
+        result:
+          enum:
+            - ACCEPTED
+            - RETURNED
+          type: string
+      required:
+        - result
+        - expected_revision
+      type: object
+    Reviewer:
+      additionalProperties: false
+      properties:
+        expected_revision:
+          minimum: 0
+          type: integer
+        reviewer_id:
+          format: uuid
+          type: string
+      required:
+        - reviewer_id
+        - expected_revision
+      type: object
+    Revision:
+      additionalProperties: false
+      properties:
+        expected_revision:
+          minimum: 0
+          type: integer
+      required:
+        - expected_revision
+      type: object
+    Submit:
+      additionalProperties: false
+      properties:
+        build:
+          maxLength: 200
+          type: string
+        comment:
+          maxLength: 5000
+          type: string
+        expected_revision:
+          minimum: 0
+          type: integer
+        links:
+          items:
+            $ref: '#/components/schemas/Link'
+          minItems: 1
+          type: array
+        tag:
+          maxLength: 200
+          type: string
+      required:
+        - links
+        - expected_revision
+      type: object
+    Team:
+      additionalProperties: false
+      properties:
+        archived:
+          type: boolean
+        created_at:
+          format: date-time
+          type: string
+        id:
+          format: uuid
+          type: string
+        is_owner:
+          type: boolean
+        name:
+          type: string
+        revision:
+          type: integer
+        roles:
+          items:
+            enum:
+              - TESTER
+              - DEVELOPER
+            type: string
+          maxItems: 2
+          minItems: 1
+          type: array
+          uniqueItems: true
+        time_zone:
+          type: string
+      required:
+        - id
+        - name
+        - time_zone
+        - archived
+        - revision
+        - created_at
+        - roles
+        - is_owner
+      type: object
+    TeamEdit:
+      additionalProperties: false
+      properties:
+        expected_revision:
+          minimum: 0
+          type: integer
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+        time_zone:
+          default: UTC
+          type: string
+      required:
+        - name
+        - expected_revision
+      type: object
+    TeamInput:
+      additionalProperties: false
+      properties:
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+        time_zone:
+          default: UTC
+          type: string
+      required:
+        - name
+      type: object
+    Ticket:
+      additionalProperties: false
+      properties:
+        actual_result:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        assignee_id:
+          format: uuid
+          nullable: true
+          type: string
+        attachment_ids:
+          items:
+            format: uuid
+            type: string
+          maxItems: 10
+          type: array
+          uniqueItems: true
+        attachments:
+          items:
+            $ref: '#/components/schemas/Attachment'
+          type: array
+        author_id:
+          format: uuid
+          type: string
+        available_actions:
+          items:
+            type: string
+          type: array
+        created_at:
+          format: date-time
+          type: string
+        current_cycle:
+          $ref: '#/components/schemas/Cycle'
+        deadline:
+          format: date-time
+          nullable: true
+          type: string
+        description:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        expected_result:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        id:
+          format: uuid
+          type: string
+        latest_attempt:
+          allOf:
+            - $ref: '#/components/schemas/Attempt'
+          nullable: true
+        number:
+          type: integer
+        overdue:
+          type: boolean
+        planning_reason:
+          maxLength: 5000
+          type: string
+        priority:
+          enum:
+            - CRITICAL
+            - HIGH
+            - MEDIUM
+            - LOW
+          type: string
+        project_id:
+          format: uuid
+          type: string
+        reviewer_id:
+          format: uuid
+          type: string
+        revision:
+          type: integer
+        status:
+          enum:
+            - QUEUED
+            - IN_PROGRESS
+            - IN_REVIEW
+            - RETURNED
+            - CLOSED
+          type: string
+        steps:
+          items:
+            maxLength: 1000
+            minLength: 1
+            type: string
+          maxItems: 50
+          minItems: 1
+          type: array
+        team_id:
+          format: uuid
+          type: string
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+        - title
+        - description
+        - steps
+        - expected_result
+        - actual_result
+        - priority
+        - planning_reason
+        - deadline
+        - attachment_ids
+        - id
+        - team_id
+        - project_id
+        - number
+        - status
+        - author_id
+        - reviewer_id
+        - assignee_id
+        - revision
+        - created_at
+        - updated_at
+        - overdue
+        - current_cycle
+        - latest_attempt
+        - attachments
+        - available_actions
+      type: object
+    TicketCreate:
+      additionalProperties: false
+      properties:
+        actual_result:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        assignee_id:
+          format: uuid
+          nullable: true
+          type: string
+        attachment_ids:
+          items:
+            format: uuid
+            type: string
+          maxItems: 10
+          type: array
+          uniqueItems: true
+        deadline:
+          format: date-time
+          nullable: true
+          type: string
+        description:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        expected_result:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        planning_reason:
+          maxLength: 5000
+          type: string
+        priority:
+          enum:
+            - CRITICAL
+            - HIGH
+            - MEDIUM
+            - LOW
+          type: string
+        steps:
+          items:
+            maxLength: 1000
+            minLength: 1
+            type: string
+          maxItems: 50
+          minItems: 1
+          type: array
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - title
+        - description
+        - steps
+        - expected_result
+        - actual_result
+        - priority
+      type: object
+    TicketEdit:
+      additionalProperties: false
+      properties:
+        actual_result:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        attachment_ids:
+          items:
+            format: uuid
+            type: string
+          maxItems: 10
+          type: array
+          uniqueItems: true
+        deadline:
+          format: date-time
+          nullable: true
+          type: string
+        description:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        expected_result:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        expected_revision:
+          minimum: 0
+          type: integer
+        planning_reason:
+          maxLength: 5000
+          type: string
+        priority:
+          enum:
+            - CRITICAL
+            - HIGH
+            - MEDIUM
+            - LOW
+          type: string
+        steps:
+          items:
+            maxLength: 1000
+            minLength: 1
+            type: string
+          maxItems: 50
+          minItems: 1
+          type: array
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - title
+        - description
+        - steps
+        - expected_result
+        - actual_result
+        - priority
+        - expected_revision
+      type: object
+    TicketInput:
+      additionalProperties: false
+      properties:
+        actual_result:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        attachment_ids:
+          items:
+            format: uuid
+            type: string
+          maxItems: 10
+          type: array
+          uniqueItems: true
+        deadline:
+          format: date-time
+          nullable: true
+          type: string
+        description:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        expected_result:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        planning_reason:
+          maxLength: 5000
+          type: string
+        priority:
+          enum:
+            - CRITICAL
+            - HIGH
+            - MEDIUM
+            - LOW
+          type: string
+        steps:
+          items:
+            maxLength: 1000
+            minLength: 1
+            type: string
+          maxItems: 50
+          minItems: 1
+          type: array
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - title
+        - description
+        - steps
+        - expected_result
+        - actual_result
+        - priority
+      type: object
+    TicketPage:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/TicketSummary'
+          type: array
+        next_cursor:
+          type: string
+      required:
+        - items
+      type: object
+    TicketSummary:
+      additionalProperties: false
+      properties:
+        assignee_id:
+          format: uuid
+          nullable: true
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        deadline:
+          format: date-time
+          nullable: true
+          type: string
+        first_submitted_at:
+          format: date-time
+          nullable: true
+          type: string
+        id:
+          format: uuid
+          type: string
+        number:
+          type: integer
+        overdue:
+          type: boolean
+        priority:
+          enum:
+            - CRITICAL
+            - HIGH
+            - MEDIUM
+            - LOW
+          type: string
+        project_id:
+          format: uuid
+          type: string
+        reviewer_id:
+          format: uuid
+          type: string
+        revision:
+          type: integer
+        status:
+          enum:
+            - QUEUED
+            - IN_PROGRESS
+            - IN_REVIEW
+            - RETURNED
+            - CLOSED
+          type: string
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - id
+        - project_id
+        - number
+        - status
+        - reviewer_id
+        - assignee_id
+        - revision
+        - created_at
+        - overdue
+        - title
+        - priority
+        - deadline
+        - first_submitted_at
+      type: object
+    User:
+      additionalProperties: false
+      properties:
+        email:
+          format: email
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - id
+        - name
+        - email
+      type: object
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http
+    refreshCookie:
+      in: cookie
+      name: bugtracker_refresh
+      type: apiKey
+info:
+  description: 'Self-service multi-tenant bug tracker. JSON errors; current membership is checked for every tenant operation. Owner privileges manage teams; TESTER/DEVELOPER roles govern tickets. Ordinary HTTP requests use Bearer access JWT, refresh uses an HttpOnly cookie. Cookie operations require an allowlisted browser Origin. Idempotency replays return the original snapshot and Idempotency-Replayed: true. Cross-tenant identifiers return 404.'
+  title: BugTracker API
+  version: 1.0.0
+openapi: 3.0.3
+paths:
+  /api/v1/auth/login:
+    post:
+      description: Sets an HttpOnly refresh cookie. Invalid credentials use a uniform error.
+      operationId: login
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auth'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security: []
+      summary: login
+  /api/v1/auth/logout:
+    post:
+      description: Immediately revokes the current session and clears the refresh cookie.
+      operationId: logout
+      parameters: []
+      responses:
+        "204":
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: logout
+  /api/v1/auth/refresh:
+    post:
+      description: Rotates refresh cookie. Reusing an already consumed token revokes its session. Serialize refresh across tabs.
+      operationId: refresh
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auth'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - refreshCookie: []
+      summary: refresh
+  /api/v1/auth/register:
+    post:
+      description: Registers and signs in. Email confirmation is not required. Sets an HttpOnly refresh cookie.
+      operationId: register
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auth'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security: []
+      summary: register
+  /api/v1/me:
+    get:
+      description: ""
+      operationId: profile
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: profile
+  /api/v1/me/password:
+    post:
+      description: Revokes all sessions, including the current one.
+      operationId: changePassword
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+        required: true
+      responses:
+        "204":
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: changePassword
+  /api/v1/teams:
+    get:
+      description: ""
+      operationId: listTeams
+      parameters:
+        - in: query
+          name: include_archived
+          required: false
+          schema:
+            default: false
+            type: boolean
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      $ref: '#/components/schemas/Team'
+                    type: array
+                required:
+                  - items
+                type: object
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: listTeams
+    post:
+      description: ""
+      operationId: createTeam
+      parameters:
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamInput'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: createTeam
+  /api/v1/teams/{teamID}:
+    get:
+      description: ""
+      operationId: getTeam
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: getTeam
+    put:
+      description: ""
+      operationId: editTeam
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamEdit'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: editTeam
+  /api/v1/teams/{teamID}/archive:
+    post:
+      description: ""
+      operationId: archiveTeam
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Revision'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: archiveTeam
+  /api/v1/teams/{teamID}/leave:
+    post:
+      description: ""
+      operationId: leaveTeam
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Revision'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Left'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: leaveTeam
+  /api/v1/teams/{teamID}/members:
+    get:
+      description: Only owners receive member email addresses and inactive memberships.
+      operationId: listMembers
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Members'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: listMembers
+    post:
+      description: Adds an existing account by email. Re-adding an inactive membership reactivates it.
+      operationId: addMember
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberAdd'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: addMember
+  /api/v1/teams/{teamID}/members/{userID}:
+    delete:
+      description: ""
+      operationId: removeMember
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: userID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Revision'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Team'
+                  - $ref: '#/components/schemas/Left'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: removeMember
+    put:
+      description: ""
+      operationId: editMember
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: userID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberEdit'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: editMember
+  /api/v1/teams/{teamID}/notifications:
+    get:
+      description: ""
+      operationId: listNotifications
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: listNotifications
+  /api/v1/teams/{teamID}/notifications/{notificationID}/read:
+    put:
+      description: ""
+      operationId: readNotification
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: notificationID
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: readNotification
+  /api/v1/teams/{teamID}/notifications/stream:
+    get:
+      description: 'Fetch-based SSE with Bearer auth. Events: ready, notification.created (id=sequence), access_lost. Replay is at least once; deduplicate by notification ID. Reconnect after refreshing access. Heartbeat every 15 seconds. Without a cursor replays retained notifications.'
+      operationId: notificationStream
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: header
+          name: Last-Event-ID
+          required: false
+          schema:
+            pattern: ^[0-9]+$
+            type: string
+      responses:
+        "200":
+          content:
+            text/event-stream:
+              schema:
+                type: string
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: notificationStream
+  /api/v1/teams/{teamID}/projects:
+    get:
+      description: ""
+      operationId: listProjects
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectPage'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: listProjects
+    post:
+      description: ""
+      operationId: createProject
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectInput'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: createProject
+  /api/v1/teams/{teamID}/projects/{projectID}:
+    get:
+      description: ""
+      operationId: getProject
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: projectID
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: getProject
+    put:
+      description: ""
+      operationId: editProject
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: projectID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectEdit'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: editProject
+  /api/v1/teams/{teamID}/projects/{projectID}/tickets:
+    post:
+      description: ""
+      operationId: createTicket
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: projectID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketCreate'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: createTicket
+  /api/v1/teams/{teamID}/projects/{projectID}/uploads:
+    post:
+      description: One file, at most 20 MiB. png/jpg/jpeg/webp/txt/log/json/csv. Draft expires after 24 hours.
+      operationId: uploadAttachment
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: projectID
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              additionalProperties: false
+              properties:
+                file:
+                  format: binary
+                  type: string
+              required:
+                - file
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attachment'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: uploadAttachment
+  /api/v1/teams/{teamID}/restore:
+    post:
+      description: ""
+      operationId: restoreTeam
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Revision'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: restoreTeam
+  /api/v1/teams/{teamID}/tickets:
+    get:
+      description: Priority, deadline NULLS LAST, creation time, ID. Cursor is bound to filters. Results reflect current data.
+      operationId: findTickets
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: project_id
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: text
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: priority
+          required: false
+          schema:
+            type: string
+        - description: Use unassigned to filter tickets without an assignee.
+          in: query
+          name: assignee_id
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: mine
+          required: false
+          schema:
+            default: false
+            type: boolean
+        - in: query
+          name: overdue
+          required: false
+          schema:
+            default: false
+            type: boolean
+        - in: query
+          name: deadline_from
+          required: false
+          schema:
+            format: date-time
+            type: string
+        - in: query
+          name: deadline_to
+          required: false
+          schema:
+            format: date-time
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketPage'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: findTickets
+  /api/v1/teams/{teamID}/tickets/{ticketID}:
+    get:
+      description: ""
+      operationId: getTicket
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: getTicket
+    put:
+      description: Editable in QUEUED, IN_PROGRESS and RETURNED. Deadline is immutable after the cycle's first submission.
+      operationId: editTicket
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketEdit'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: editTicket
+  /api/v1/teams/{teamID}/tickets/{ticketID}/assignee:
+    put:
+      description: ""
+      operationId: assignTicket
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Assign'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: assignTicket
+  /api/v1/teams/{teamID}/tickets/{ticketID}/attachments:
+    get:
+      description: ""
+      operationId: listAttachments
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: query
+          name: include_removed
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      $ref: '#/components/schemas/Attachment'
+                    type: array
+                required:
+                  - items
+                type: object
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: listAttachments
+  /api/v1/teams/{teamID}/tickets/{ticketID}/attachments/{attachmentID}:
+    get:
+      description: Requires current membership, including for removed historical attachments.
+      operationId: downloadAttachment
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: attachmentID
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                format: binary
+                type: string
+            application/octet-stream:
+              schema:
+                format: binary
+                type: string
+            image/jpeg:
+              schema:
+                format: binary
+                type: string
+            image/png:
+              schema:
+                format: binary
+                type: string
+            image/webp:
+              schema:
+                format: binary
+                type: string
+            text/csv:
+              schema:
+                format: binary
+                type: string
+            text/plain:
+              schema:
+                format: binary
+                type: string
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: downloadAttachment
+  /api/v1/teams/{teamID}/tickets/{ticketID}/attempts:
+    get:
+      description: ""
+      operationId: listAttempts
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptPage'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: listAttempts
+    post:
+      description: ""
+      operationId: submitFix
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Submit'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: submitFix
+  /api/v1/teams/{teamID}/tickets/{ticketID}/attempts/{attemptID}/review:
+    post:
+      description: ""
+      operationId: reviewAttempt
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: attemptID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: reviewAttempt
+  /api/v1/teams/{teamID}/tickets/{ticketID}/cycles:
+    get:
+      description: ""
+      operationId: listCycles
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CyclePage'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: listCycles
+  /api/v1/teams/{teamID}/tickets/{ticketID}/cycles/{cycleID}/release:
+    post:
+      description: Only the current CLOSED cycle. Publication date cannot be in the team's future. One immutable record per cycle.
+      operationId: recordRelease
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: cycleID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseInput'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: recordRelease
+  /api/v1/teams/{teamID}/tickets/{ticketID}/history:
+    get:
+      description: ""
+      operationId: listHistory
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryPage'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: listHistory
+  /api/v1/teams/{teamID}/tickets/{ticketID}/reopen:
+    post:
+      description: ""
+      operationId: reopenTicket
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reopen'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: reopenTicket
+  /api/v1/teams/{teamID}/tickets/{ticketID}/reviewer:
+    put:
+      description: ""
+      operationId: changeReviewer
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reviewer'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: changeReviewer
+  /api/v1/teams/{teamID}/tickets/{ticketID}/start:
+    post:
+      description: ""
+      operationId: startWork
+      parameters:
+        - in: path
+          name: teamID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: ticketID
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Reuse the same key and payload after a lost response.
+          in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Revision'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security:
+        - bearerAuth: []
+      summary: startWork
+  /livez:
+    get:
+      description: ""
+      operationId: livez
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                required:
+                  - status
+                type: object
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security: []
+      summary: livez
+  /readyz:
+    get:
+      description: ""
+      operationId: readyz
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                required:
+                  - status
+                type: object
+          description: Success
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "405":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error
+      security: []
+      summary: readyz
+servers:
+  - url: /
