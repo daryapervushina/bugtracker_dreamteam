@@ -1,0 +1,9 @@
+api:
+  development:
+    auth: http://auth:8080
+    tracker: http://tracker:8080
+    notifications: http://notifications:8080
+  production:
+    auth: http://auth:8080
+    tracker: http://tracker:8080
+    notifications: http://notifications:8080

@@ -1,0 +1,80 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.project {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.icon {
+  width: 50px;
+  height: 50px;
+  border: 1px solid #e6ebf8;
+  border-radius: 10px;
+  background: #f5f7ff;
+  color: #6b82cb;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.details {
+  flex: 1;
+  min-width: 0;
+}
+.details h2 {
+  margin: 1px 0 8px;
+}
+.details p {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.repositories {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0 0;
+}
+.repositories a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--primary);
+}
+.formWidth {
+  max-width: 850px;
+}
+.repository {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: end;
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  .project {
+    flex-wrap: wrap;
+  }
+  .project > :last-child {
+    margin-left: 70px;
+  }
+}
+@media (max-width: 700px) {
+  .icon {
+    width: 40px;
+    height: 40px;
+  }
+  .project {
+    gap: 14px;
+  }
+  .project > :last-child {
+    margin-left: 0;
+    width: 100%;
+  }
+  .repository {
+    grid-template-columns: 1fr;
+  }
+}

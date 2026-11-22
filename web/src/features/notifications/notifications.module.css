@@ -1,0 +1,51 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 24px;
+}
+.item {
+  display: flex;
+  gap: 17px;
+  align-items: flex-start;
+}
+.icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f0f3fc;
+  color: #8395c9;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.item[data-unread="true"] .icon {
+  background: #eaf0ff;
+  color: var(--primary);
+}
+.body {
+  flex: 1;
+}
+.body a {
+  font-size: 13px;
+  font-weight: 550;
+}
+.body p {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 9px 0 0;
+}
+.dot {
+  color: var(--primary);
+}
+@media (max-width: 700px) {
+  .item {
+    flex-wrap: wrap;
+  }
+  .body {
+    min-width: 180px;
+  }
+  .item > button {
+    margin-left: 57px;
+  }
+}

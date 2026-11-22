@@ -1,0 +1,105 @@
+@import "@fontsource-variable/inter";
+
+:root {
+  --background: #f5f6fa;
+  --surface: #ffffff;
+  --text: #202a3d;
+  --muted: #7d879b;
+  --border: #e8ebf2;
+  --primary: #355bd7;
+  --primary-hover: #2949b4;
+  --primary-soft: #edf1ff;
+  --danger: #c04451;
+  --radius: 10px;
+  --shadow: 0 12px 40px rgb(23 34 70 / 9%);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  min-height: 100%;
+  background: var(--background);
+}
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: "Inter Variable", Inter, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+input,
+select,
+textarea {
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+}
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid #aebeff;
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+h1 {
+  overflow-wrap: anywhere;
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -1px;
+}
+h2 {
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+}
+h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+svg {
+  flex-shrink: 0;
+}
+::selection {
+  background: #dce5ff;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
