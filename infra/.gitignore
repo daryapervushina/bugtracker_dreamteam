@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+.backups/
+ansible/.tmp/
+ansible/.artifacts/
+ansible/.collections/
+ansible/.venv/
+ansible/inventory/hosts.yaml
+ansible/inventory/group_vars/bugtracker/vault.yaml
+ansible/.ansible/
+ansible/.cache/

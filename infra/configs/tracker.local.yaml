@@ -1,0 +1,30 @@
+service: tracker
+secrets_file: ../.env
+http:
+  address: :8080
+  internal_address: :8180
+  origins:
+    - http://localhost:3000
+    - http://localhost:5173
+    - http://localhost:8080
+  cookie_secure: false
+  auth_requests_per_minute: 30
+  trusted_proxy_cidrs: []
+database:
+  host: localhost
+  port: 25432
+  user: tracker
+  name: tracker
+  ssl_mode: disable
+  max_connections: 20
+services:
+  timeout: 5s
+  auth: http://localhost:8182
+  notifications: http://localhost:8183
+outbox:
+  poll_interval: 1s
+  retry_max: 30s
+s3:
+  endpoint: http://localhost:28333
+  region: us-east-1
+  bucket: bugtracker-attachments

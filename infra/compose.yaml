@@ -1,0 +1,254 @@
+name: bugtracker-services
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    ports:
+      - 127.0.0.1:25432:5432
+    volumes:
+      - service-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U postgres -d postgres
+      interval: 2s
+      timeout: 3s
+      retries: 40
+  bootstrap:
+    image: postgres:18-alpine
+    entrypoint:
+      - /bin/sh
+      - -ec
+    command:
+      - |-
+        for file in /bootstrap/*.sql; do
+          psql -h db -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            --set=auth_password="$$AUTH_DATABASE_PASSWORD" \
+            --set=tracker_password="$$TRACKER_DATABASE_PASSWORD" \
+            --set=notifications_password="$$NOTIFICATIONS_DATABASE_PASSWORD" -f "$$file";
+        done
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      AUTH_DATABASE_PASSWORD: ${AUTH_DATABASE_PASSWORD:?AUTH_DATABASE_PASSWORD is required}
+      TRACKER_DATABASE_PASSWORD: ${TRACKER_DATABASE_PASSWORD:?TRACKER_DATABASE_PASSWORD is required}
+      NOTIFICATIONS_DATABASE_PASSWORD: ${NOTIFICATIONS_DATABASE_PASSWORD:?NOTIFICATIONS_DATABASE_PASSWORD is required}
+    volumes:
+      - ./postgres:/bootstrap:ro
+    depends_on:
+      db:
+        condition: service_healthy
+  objects:
+    image: chrislusf/seaweedfs:4.54
+    command:
+      - mini
+      - -dir=/data
+      - -ip=objects
+      - -ip.bind=0.0.0.0
+      - -bucket=bugtracker-attachments
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?S3_ACCESS_KEY is required}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY is required}
+    ports:
+      - 127.0.0.1:28333:8333
+    volumes:
+      - service-object-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://localhost:9333/cluster/status
+      interval: 2s
+      timeout: 3s
+      retries: 40
+  migrate-auth:
+    image: flyway/flyway:13.12.2
+    command:
+      - -url=jdbc:postgresql://db:5432/auth
+      - -user=auth
+      - -locations=filesystem:/flyway/sql
+      - -connectRetries=30
+      - -validateMigrationNaming=true
+      - -sqlMigrationPrefix=
+      - -sqlMigrationSeparator=_
+      - -cleanDisabled=true
+      - migrate
+    environment:
+      FLYWAY_PASSWORD: ${AUTH_DATABASE_PASSWORD:?AUTH_DATABASE_PASSWORD is required}
+    volumes:
+      - ./migrations/auth:/flyway/sql:ro
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+  auth:
+    image: bugtracker-auth:local
+    build:
+      context: ../api/auth
+      dockerfile: Dockerfile
+    command:
+      - --config
+      - /app/configs/auth.docker.yaml
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      TRACKER_AUTH_KEY: ${TRACKER_AUTH_KEY:?TRACKER_AUTH_KEY is required}
+      NOTIFICATIONS_AUTH_KEY: ${NOTIFICATIONS_AUTH_KEY:?NOTIFICATIONS_AUTH_KEY is required}
+      AUTH_DATABASE_PASSWORD: ${AUTH_DATABASE_PASSWORD:?AUTH_DATABASE_PASSWORD is required}
+    ports:
+      - 127.0.0.1:8082:8080
+    volumes:
+      - ./configs:/app/configs:ro
+    depends_on:
+      migrate-auth:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://localhost:8080/readyz
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  migrate-tracker:
+    image: flyway/flyway:13.12.2
+    command:
+      - -url=jdbc:postgresql://db:5432/tracker
+      - -user=tracker
+      - -locations=filesystem:/flyway/sql
+      - -connectRetries=30
+      - -validateMigrationNaming=true
+      - -sqlMigrationPrefix=
+      - -sqlMigrationSeparator=_
+      - -cleanDisabled=true
+      - migrate
+    environment:
+      FLYWAY_PASSWORD: ${TRACKER_DATABASE_PASSWORD:?TRACKER_DATABASE_PASSWORD is required}
+    volumes:
+      - ./migrations/tracker:/flyway/sql:ro
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+  tracker:
+    image: bugtracker-tracker:local
+    build:
+      context: ../api/tracker
+      dockerfile: Dockerfile
+    command:
+      - --config
+      - /app/configs/tracker.docker.yaml
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY is required}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY is required}
+      TRACKER_AUTH_KEY: ${TRACKER_AUTH_KEY:?TRACKER_AUTH_KEY is required}
+      NOTIFICATIONS_TRACKER_KEY: ${NOTIFICATIONS_TRACKER_KEY:?NOTIFICATIONS_TRACKER_KEY is required}
+      TRACKER_NOTIFICATIONS_KEY: ${TRACKER_NOTIFICATIONS_KEY:?TRACKER_NOTIFICATIONS_KEY is required}
+      TRACKER_DATABASE_PASSWORD: ${TRACKER_DATABASE_PASSWORD:?TRACKER_DATABASE_PASSWORD is required}
+    ports:
+      - 127.0.0.1:8080:8080
+    volumes:
+      - ./configs:/app/configs:ro
+    depends_on:
+      migrate-tracker:
+        condition: service_completed_successfully
+      auth:
+        condition: service_healthy
+      objects:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://localhost:8080/readyz
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  migrate-notifications:
+    image: flyway/flyway:13.12.2
+    command:
+      - -url=jdbc:postgresql://db:5432/notifications
+      - -user=notifications
+      - -locations=filesystem:/flyway/sql
+      - -connectRetries=30
+      - -validateMigrationNaming=true
+      - -sqlMigrationPrefix=
+      - -sqlMigrationSeparator=_
+      - -cleanDisabled=true
+      - migrate
+    environment:
+      FLYWAY_PASSWORD: ${NOTIFICATIONS_DATABASE_PASSWORD:?NOTIFICATIONS_DATABASE_PASSWORD is required}
+    volumes:
+      - ./migrations/notifications:/flyway/sql:ro
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+  notifications:
+    image: bugtracker-notifications:local
+    build:
+      context: ../api/notifications
+      dockerfile: Dockerfile
+    command:
+      - --config
+      - /app/configs/notifications.docker.yaml
+    environment:
+      NOTIFICATIONS_AUTH_KEY: ${NOTIFICATIONS_AUTH_KEY:?NOTIFICATIONS_AUTH_KEY is required}
+      NOTIFICATIONS_TRACKER_KEY: ${NOTIFICATIONS_TRACKER_KEY:?NOTIFICATIONS_TRACKER_KEY is required}
+      TRACKER_NOTIFICATIONS_KEY: ${TRACKER_NOTIFICATIONS_KEY:?TRACKER_NOTIFICATIONS_KEY is required}
+      NOTIFICATIONS_DATABASE_PASSWORD: ${NOTIFICATIONS_DATABASE_PASSWORD:?NOTIFICATIONS_DATABASE_PASSWORD is required}
+    ports:
+      - 127.0.0.1:8083:8080
+    volumes:
+      - ./configs:/app/configs:ro
+    depends_on:
+      migrate-notifications:
+        condition: service_completed_successfully
+      auth:
+        condition: service_healthy
+      tracker:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://localhost:8080/readyz
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  web:
+    image: bugtracker-web:local
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+    ports:
+      - 127.0.0.1:3000:3000
+    depends_on:
+      auth:
+        condition: service_healthy
+      tracker:
+        condition: service_healthy
+      notifications:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - const r=await fetch('http://localhost:3000/login'); process.exit(r.ok?0:1)
+      interval: 3s
+      timeout: 5s
+      retries: 30
+volumes:
+  service-postgres-data: {}
+  service-object-data: {}

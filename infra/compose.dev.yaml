@@ -1,0 +1,70 @@
+services:
+  auth:
+    image: bugtracker-auth:dev
+    develop:
+      watch:
+        - action: rebuild
+          path: ../api/auth
+          ignore:
+            - bin/
+            - tmp/
+        - action: restart
+          path: ./configs/auth.docker.yaml
+  tracker:
+    image: bugtracker-tracker:dev
+    develop:
+      watch:
+        - action: rebuild
+          path: ../api/tracker
+          ignore:
+            - bin/
+            - tmp/
+        - action: restart
+          path: ./configs/tracker.docker.yaml
+  notifications:
+    image: bugtracker-notifications:dev
+    develop:
+      watch:
+        - action: rebuild
+          path: ../api/notifications
+          ignore:
+            - bin/
+            - tmp/
+        - action: restart
+          path: ./configs/notifications.docker.yaml
+  web:
+    image: bugtracker-web:dev
+    build:
+      target: development
+    init: true
+    develop:
+      watch:
+        - action: sync
+          path: ../web
+          target: /app/web
+          initial_sync: true
+          ignore:
+            - node_modules/
+            - .next/
+            - package.json
+            - bun.lock
+            - Dockerfile
+            - Dockerfile.dockerignore
+            - next.config.mjs
+            - tsconfig.json
+            - '*.tsbuildinfo'
+        - action: rebuild
+          path: ../web/package.json
+        - action: rebuild
+          path: ../web/bun.lock
+        - action: rebuild
+          path: ../web/Dockerfile
+        - action: sync+restart
+          path: ../web/next.config.mjs
+          target: /app/web/next.config.mjs
+        - action: sync+restart
+          path: ../web/tsconfig.json
+          target: /app/web/tsconfig.json
+        - action: sync+restart
+          path: ./configs/web.dev.yaml
+          target: /app/infra/configs/web.yaml
