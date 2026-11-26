@@ -1,0 +1,141 @@
+- name: Calculate the immutable source release identifier
+  ansible.builtin.command:
+    argv:
+      - '{{ ansible_playbook_python }}'
+      - -c
+      - |
+        import hashlib,os,pathlib,sys
+        root=pathlib.Path(sys.argv[1])
+        h=hashlib.sha256(sys.argv[2].encode())
+        skip={
+            "node_modules", ".next", ".git", "bin", "tmp",
+            ".artifacts", ".tmp", ".venv", ".collections",
+            ".cache", ".backups", "__pycache__", ".ansible"
+        }
+        for folder in ("api", "web", "infra"):
+            for directory,dirs,files in os.walk(root/folder,followlinks=False):
+                dirs[:]=sorted(d for d in dirs if d not in skip)
+                for name in sorted(files):
+                    p=pathlib.Path(directory)/name
+                    if p.is_symlink() or name.startswith(".env"):
+                        continue
+                    if name in {"vault.yaml", "hosts.yaml", ".DS_Store"}:
+                        continue
+                    if p.suffix in {".zip", ".tsbuildinfo", ".pyc"}:
+                        continue
+                    h.update(str(p.relative_to(root)).encode()+b"\0"+p.read_bytes()+b"\0")
+        print("r"+h.hexdigest()[:20])
+      - '{{ source_root }}'
+      - '{{ image_platform }} {{ runtime_images | join(" ") }}'
+  delegate_to: localhost
+  become: false
+  register: artifacts_release_hash
+  changed_when: false
+- name: Set release paths and image names
+  ansible.builtin.set_fact:
+    artifacts_release_id: '{{ artifacts_release_hash.stdout }}'
+    artifacts_release_dir: '{{ deployment_root }}/releases/{{ artifacts_release_hash.stdout }}'
+    artifacts_local_dir: '{{ artifact_root }}/{{ artifacts_release_hash.stdout }}'
+    artifacts_app_images: '{{ ["bugtracker-auth:" ~ artifacts_release_hash.stdout, "bugtracker-tracker:" ~ artifacts_release_hash.stdout,
+      "bugtracker-notifications:" ~ artifacts_release_hash.stdout, "bugtracker-web:" ~ artifacts_release_hash.stdout]
+      }}'
+- name: Create the local artifact directory
+  ansible.builtin.file:
+    path: '{{ artifacts_local_dir }}'
+    state: directory
+    mode: '0755'
+  delegate_to: localhost
+  become: false
+- name: Check for an existing image bundle
+  ansible.builtin.stat:
+    path: '{{ artifacts_local_dir }}/manifest.yaml'
+  delegate_to: localhost
+  become: false
+  register: artifacts_local_manifest
+- name: Build and export local images
+  when: not artifacts_local_manifest.stat.exists
+  delegate_to: localhost
+  become: false
+  block:
+    - name: Build application images for the VPS platform
+      ansible.builtin.command:
+        argv:
+          - docker
+          - buildx
+          - build
+          - --platform
+          - '{{ image_platform }}'
+          - --load
+          - --tag
+          - bugtracker-{{ item }}:{{ artifacts_release_id }}
+          - --file
+          - '{{ source_root }}/{{ "web/Dockerfile" if item == "web" else "api/" ~ item ~ "/Dockerfile" }}'
+          - '{{ source_root if item == "web" else source_root ~ "/api/" ~ item }}'
+      loop: '{{ app_services + ["web"] }}'
+      changed_when: true
+    - name: Fetch runtime images for the VPS platform
+      ansible.builtin.command:
+        argv:
+          - docker
+          - pull
+          - --platform
+          - '{{ image_platform }}'
+          - '{{ item }}'
+      loop: '{{ runtime_images }}'
+      changed_when: true
+    - name: Export the release images to a tar archive
+      ansible.builtin.command:
+        argv: '{{ ["docker", "image", "save", "--platform", image_platform, "--output", artifacts_local_dir ~ "/images.tar"]
+          + artifacts_app_images + runtime_images }}'
+      changed_when: true
+    - name: Calculate the image archive checksum
+      ansible.builtin.stat:
+        path: '{{ artifacts_local_dir }}/images.tar'
+        checksum_algorithm: sha256
+      register: artifacts_local_archive
+    - name: Write the image bundle manifest
+      ansible.builtin.copy:
+        dest: '{{ artifacts_local_dir }}/manifest.yaml'
+        mode: '0644'
+        content: '{{ {"release": artifacts_release_id, "platform": image_platform, "sha256": artifacts_local_archive.stat.checksum,
+          "images": artifacts_app_images + runtime_images} | to_nice_yaml }}'
+- name: Read the image bundle manifest
+  ansible.builtin.set_fact:
+    artifacts_manifest: '{{ lookup("ansible.builtin.file", artifacts_local_dir ~ "/manifest.yaml") | from_yaml }}'
+- name: Validate the bundle identity
+  ansible.builtin.assert:
+    that:
+      - artifacts_manifest.release == artifacts_release_id
+      - artifacts_manifest.platform == image_platform
+      - artifacts_manifest.images == artifacts_app_images + runtime_images
+- name: Create the server release directory
+  ansible.builtin.file:
+    path: '{{ artifacts_release_dir }}'
+    state: directory
+    mode: '0750'
+- name: Upload the image archive and manifest
+  ansible.builtin.copy:
+    src: '{{ artifacts_local_dir }}/{{ item }}'
+    dest: '{{ artifacts_release_dir }}/{{ item }}'
+    mode: '0640'
+  loop:
+    - images.tar
+    - manifest.yaml
+- name: Verify the transferred archive SHA-256
+  ansible.builtin.stat:
+    path: '{{ artifacts_release_dir }}/images.tar'
+    checksum_algorithm: sha256
+  register: artifacts_remote_archive
+- name: Reject a corrupted archive
+  ansible.builtin.assert:
+    that:
+      - artifacts_remote_archive.stat.checksum == artifacts_manifest.sha256
+- name: Inspect the required server images
+  community.docker.docker_image_info:
+    name: '{{ artifacts_manifest.images }}'
+  register: artifacts_server_images
+- name: Load missing release images
+  community.docker.docker_image_load:
+    path: '{{ artifacts_release_dir }}/images.tar'
+  when: artifacts_server_images.images | length != artifacts_manifest.images | length or artifacts_server_images.images
+    | rejectattr("Architecture", "equalto", "amd64") | list | length > 0

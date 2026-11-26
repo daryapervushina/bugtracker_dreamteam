@@ -1,0 +1,86 @@
+- name: Stop application services before a release change
+  community.docker.docker_compose_v2:
+    project_src: '{{ artifacts_release_dir }}'
+    project_name: '{{ compose_project }}'
+    build: never
+    pull: never
+    state: stopped
+    services:
+      - proxy
+      - web
+      - notifications
+      - tracker
+      - auth
+    dependencies: false
+  when: configuration_deployment_changed and configuration_current_release.stat.exists
+- name: Start persistent storage services
+  community.docker.docker_compose_v2:
+    project_src: '{{ artifacts_release_dir }}'
+    project_name: '{{ compose_project }}'
+    build: never
+    pull: never
+    state: present
+    services:
+      - db
+      - objects
+    dependencies: false
+    wait: true
+    wait_timeout: 120
+- name: Back up PostgreSQL before applying migrations
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - --project-directory
+      - '{{ artifacts_release_dir }}'
+      - --project-name
+      - '{{ compose_project }}'
+      - exec
+      - -T
+      - db
+      - /bin/sh
+      - -ec
+      - umask 077; pg_dumpall -U postgres > /backups/{{ artifacts_release_id }}-{{ ansible_facts.date_time.iso8601_basic_short
+        }}.sql
+  when: configuration_deployment_changed and configuration_current_release.stat.exists
+  changed_when: true
+  no_log: true
+- name: Create or update service databases and credentials
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - --project-directory
+      - '{{ artifacts_release_dir }}'
+      - --project-name
+      - '{{ compose_project }}'
+      - run
+      - --rm
+      - --no-deps
+      - --pull
+      - never
+      - -T
+      - bootstrap
+  when: configuration_deployment_changed
+  changed_when: true
+  no_log: true
+- name: Apply each service Flyway history
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - --project-directory
+      - '{{ artifacts_release_dir }}'
+      - --project-name
+      - '{{ compose_project }}'
+      - run
+      - --rm
+      - --no-deps
+      - --pull
+      - never
+      - -T
+      - migrate-{{ item }}
+  loop: '{{ app_services }}'
+  when: configuration_deployment_changed
+  changed_when: true
+  no_log: true

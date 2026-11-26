@@ -1,0 +1,75 @@
+- name: Start the application from loaded images
+  community.docker.docker_compose_v2:
+    project_src: '{{ artifacts_release_dir }}'
+    project_name: '{{ compose_project }}'
+    build: never
+    pull: never
+    state: present
+    services:
+      - auth
+      - tracker
+      - notifications
+      - web
+      - proxy
+    dependencies: false
+    wait: true
+    wait_timeout: 180
+- name: Wait for the public HTTPS login page
+  ansible.builtin.uri:
+    url: https://{{ public_hostname }}/login
+    status_code: 200
+    validate_certs: true
+    timeout: 15
+  delegate_to: localhost
+  become: false
+  register: application_public_login
+  until: application_public_login.status | default(0) == 200
+  retries: '{{ healthcheck_retries }}'
+  delay: '{{ healthcheck_delay }}'
+- name: Verify HTTP redirects to HTTPS
+  ansible.builtin.uri:
+    url: http://{{ public_hostname }}/login
+    follow_redirects: none
+    status_code:
+      - 301
+      - 302
+      - 307
+      - 308
+    timeout: 15
+  delegate_to: localhost
+  become: false
+  register: application_http_redirect
+- name: Verify the redirect uses the configured HTTPS host
+  ansible.builtin.assert:
+    that:
+      - application_http_redirect.location == "https://" ~ public_hostname ~ "/login"
+- name: Check public authentication routing
+  ansible.builtin.uri:
+    url: https://{{ public_hostname }}/api/v1/auth/refresh
+    method: POST
+    status_code: 401
+    timeout: 15
+  delegate_to: localhost
+  become: false
+- name: Check public tracker routing
+  ansible.builtin.uri:
+    url: https://{{ public_hostname }}/api/v1/me
+    status_code: 401
+    timeout: 15
+  delegate_to: localhost
+  become: false
+- name: Check public notification routing
+  ansible.builtin.uri:
+    url: https://{{ public_hostname }}/api/v1/teams/00000000-0000-0000-0000-000000000000/notifications
+    status_code: 401
+    timeout: 15
+  delegate_to: localhost
+  become: false
+- name: Mark the checked release as current
+  ansible.builtin.file:
+    src: '{{ artifacts_release_dir }}'
+    dest: '{{ deployment_root }}/current'
+    state: link
+- name: Show the deployed application address
+  ansible.builtin.debug:
+    msg: https://{{ public_hostname }} ({{ artifacts_release_id }})

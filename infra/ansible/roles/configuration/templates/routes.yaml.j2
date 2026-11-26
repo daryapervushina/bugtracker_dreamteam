@@ -1,0 +1,53 @@
+http:
+  routers:
+    auth:
+      rule: Host(`{{ public_hostname }}`) && (PathPrefix(`/api/v1/auth/`) || Path(`/api/v1/me/password`))
+      priority: 300
+      entryPoints:
+      - websecure
+      service: auth
+      tls:
+        certResolver: letsencrypt
+    tracker:
+      rule: Host(`{{ public_hostname }}`) && (PathPrefix(`/api/v1/`) || Path(`/openapi.yaml`) || Path(`/livez`) || Path(`/readyz`))
+      priority: 100
+      entryPoints:
+      - websecure
+      service: tracker
+      tls:
+        certResolver: letsencrypt
+    notifications:
+      rule: Host(`{{ public_hostname }}`) && PathRegexp(`^/api/v1/teams/[^/]+/notifications(/|$)`)
+      priority: 200
+      entryPoints:
+      - websecure
+      service: notifications
+      tls:
+        certResolver: letsencrypt
+    web:
+      rule: Host(`{{ public_hostname }}`)
+      priority: 10
+      entryPoints:
+      - websecure
+      service: web
+      tls:
+        certResolver: letsencrypt
+  services:
+    auth:
+      loadBalancer:
+        servers:
+        - url: http://auth:8080
+    tracker:
+      loadBalancer:
+        servers:
+        - url: http://tracker:8080
+    notifications:
+      loadBalancer:
+        servers:
+        - url: http://notifications:8080
+        responseForwarding:
+          flushInterval: -1ms
+    web:
+      loadBalancer:
+        servers:
+        - url: http://web:3000

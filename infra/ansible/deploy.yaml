@@ -1,0 +1,13 @@
+- name: Deploy BugTracker from locally built images
+  hosts: bugtracker
+  become: true
+  gather_facts: true
+  serial: 1
+  any_errors_fatal: true
+  roles:
+    - preflight
+    - docker
+    - artifacts
+    - configuration
+    - database
+    - application

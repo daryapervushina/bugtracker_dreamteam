@@ -1,0 +1,131 @@
+- name: Create shared deployment directories
+  ansible.builtin.file:
+    path: '{{ deployment_root }}/{{ item.path }}'
+    state: directory
+    mode: '{{ item.mode }}'
+  loop:
+    - path: shared
+      mode: '0750'
+    - path: shared/secrets
+      mode: '0700'
+    - path: shared/backups
+      mode: '0700'
+- name: Create readable configuration directories
+  ansible.builtin.file:
+    path: '{{ artifacts_release_dir }}/{{ item }}'
+    state: directory
+    mode: '0755'
+  loop:
+    - configs
+    - traefik
+- name: Render production Compose configuration
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: '{{ artifacts_release_dir }}/compose.yaml'
+    mode: '0640'
+  register: configuration_compose
+- name: Render application YAML configurations
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: '{{ artifacts_release_dir }}/configs/{{ item }}.yaml'
+    mode: '0644'
+  loop: '{{ app_services }}'
+  vars:
+    configuration_service_config: '{{ lookup("ansible.builtin.file", source_root ~ "/infra/configs/" ~ item ~ ".server.yaml")
+      | from_yaml | combine({"http": {"origins": ["https://" ~ public_hostname], "trusted_proxy_cidrs": [docker_subnet]}},
+      recursive=true) }}'
+  register: configuration_apps
+- name: Render Traefik configuration
+  ansible.builtin.template:
+    src: '{{ item }}.yaml.j2'
+    dest: '{{ artifacts_release_dir }}/traefik/{{ item }}.yaml'
+    mode: '0644'
+  loop:
+    - routes
+    - traefik
+  register: configuration_proxy
+- name: Copy database bootstrap statements
+  ansible.builtin.copy:
+    src: '{{ source_root }}/infra/postgres/'
+    dest: '{{ artifacts_release_dir }}/postgres/'
+    mode: '0644'
+    directory_mode: '0755'
+  register: configuration_bootstrap
+- name: Copy forward-only Flyway migrations
+  ansible.builtin.copy:
+    src: '{{ source_root }}/infra/migrations/'
+    dest: '{{ artifacts_release_dir }}/migrations/'
+    mode: '0644'
+    directory_mode: '0755'
+  register: configuration_migrations
+- name: Prepare per-service secrets
+  ansible.builtin.set_fact:
+    configuration_service_secrets:
+      db:
+        POSTGRES_PASSWORD: '{{ vault_postgres_password }}'
+      bootstrap:
+        PGPASSWORD: '{{ vault_postgres_password }}'
+        AUTH_DATABASE_PASSWORD: '{{ vault_auth_database_password }}'
+        TRACKER_DATABASE_PASSWORD: '{{ vault_tracker_database_password }}'
+        NOTIFICATIONS_DATABASE_PASSWORD: '{{ vault_notifications_database_password }}'
+      objects:
+        AWS_ACCESS_KEY_ID: '{{ vault_s3_access_key }}'
+        AWS_SECRET_ACCESS_KEY: '{{ vault_s3_secret_key }}'
+      auth:
+        JWT_SECRET: '{{ vault_jwt_secret }}'
+        TRACKER_AUTH_KEY: '{{ vault_tracker_auth_key }}'
+        NOTIFICATIONS_AUTH_KEY: '{{ vault_notifications_auth_key }}'
+        AUTH_DATABASE_PASSWORD: '{{ vault_auth_database_password }}'
+      migrate-auth:
+        FLYWAY_PASSWORD: '{{ vault_auth_database_password }}'
+      tracker:
+        S3_ACCESS_KEY: '{{ vault_s3_access_key }}'
+        S3_SECRET_KEY: '{{ vault_s3_secret_key }}'
+        TRACKER_AUTH_KEY: '{{ vault_tracker_auth_key }}'
+        NOTIFICATIONS_TRACKER_KEY: '{{ vault_notifications_tracker_key }}'
+        TRACKER_NOTIFICATIONS_KEY: '{{ vault_tracker_notifications_key }}'
+        TRACKER_DATABASE_PASSWORD: '{{ vault_tracker_database_password }}'
+      migrate-tracker:
+        FLYWAY_PASSWORD: '{{ vault_tracker_database_password }}'
+      notifications:
+        NOTIFICATIONS_AUTH_KEY: '{{ vault_notifications_auth_key }}'
+        NOTIFICATIONS_TRACKER_KEY: '{{ vault_notifications_tracker_key }}'
+        TRACKER_NOTIFICATIONS_KEY: '{{ vault_tracker_notifications_key }}'
+        NOTIFICATIONS_DATABASE_PASSWORD: '{{ vault_notifications_database_password }}'
+      migrate-notifications:
+        FLYWAY_PASSWORD: '{{ vault_notifications_database_password }}'
+  no_log: true
+- name: Write private environment files
+  ansible.builtin.template:
+    src: secrets.env.j2
+    dest: '{{ deployment_root }}/shared/secrets/{{ item.key }}.env'
+    mode: '0600'
+  loop: '{{ configuration_service_secrets | dict2items }}'
+  no_log: true
+  diff: false
+  register: configuration_secrets
+- name: Check the currently active release
+  ansible.builtin.stat:
+    path: '{{ deployment_root }}/current'
+    follow: false
+  register: configuration_current_release
+- name: Determine whether application replacement is required
+  ansible.builtin.set_fact:
+    configuration_deployment_changed: '{{ not configuration_current_release.stat.exists or configuration_current_release.stat.lnk_source
+      | default("") != artifacts_release_dir or configuration_compose.changed or configuration_apps.changed or configuration_proxy.changed
+      or configuration_bootstrap.changed or configuration_migrations.changed or configuration_secrets.changed }}'
+- name: Validate the rendered Compose configuration
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - --project-directory
+      - '{{ artifacts_release_dir }}'
+      - --project-name
+      - '{{ compose_project }}'
+      - --file
+      - '{{ artifacts_release_dir }}/compose.yaml'
+      - config
+      - --quiet
+  changed_when: false
+  no_log: true

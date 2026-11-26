@@ -1,0 +1,316 @@
+services:
+  db:
+    image: postgres:18-alpine
+    volumes:
+    - service-postgres-data:/var/lib/postgresql
+    - '{{ deployment_root }}/shared/backups:/backups'
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U postgres -d postgres
+      interval: 2s
+      timeout: 3s
+      retries: 40
+    env_file:
+    - path: '{{ deployment_root }}/shared/secrets/db.env'
+      format: raw
+    pull_policy: never
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+  bootstrap:
+    image: postgres:18-alpine
+    entrypoint:
+    - /bin/sh
+    - -ec
+    command:
+    - "for file in /bootstrap/*.sql; do\n  psql -h db -U postgres -d postgres -v ON_ERROR_STOP=1 \\\n    --set=auth_password=\"\
+      $$AUTH_DATABASE_PASSWORD\" \\\n    --set=tracker_password=\"$$TRACKER_DATABASE_PASSWORD\" \\\n    --set=notifications_password=\"\
+      $$NOTIFICATIONS_DATABASE_PASSWORD\" -f \"$$file\";\ndone"
+    volumes:
+    - ./postgres:/bootstrap:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+    - path: '{{ deployment_root }}/shared/secrets/bootstrap.env'
+      format: raw
+    pull_policy: never
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  objects:
+    image: chrislusf/seaweedfs:4.54
+    command:
+    - mini
+    - -dir=/data
+    - -ip=objects
+    - -ip.bind=0.0.0.0
+    - -bucket=bugtracker-attachments
+    volumes:
+    - service-object-data:/data
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://localhost:9333/cluster/status
+      interval: 2s
+      timeout: 3s
+      retries: 40
+    env_file:
+    - path: '{{ deployment_root }}/shared/secrets/objects.env'
+      format: raw
+    pull_policy: never
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped
+  migrate-auth:
+    image: flyway/flyway:13.12.2
+    command:
+    - -url=jdbc:postgresql://db:5432/auth
+    - -user=auth
+    - -locations=filesystem:/flyway/sql
+    - -connectRetries=30
+    - -validateMigrationNaming=true
+    - -sqlMigrationPrefix=
+    - -sqlMigrationSeparator=_
+    - -cleanDisabled=true
+    - migrate
+    volumes:
+    - ./migrations/auth:/flyway/sql:ro
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    env_file:
+    - path: '{{ deployment_root }}/shared/secrets/migrate-auth.env'
+      format: raw
+    pull_policy: never
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  auth:
+    image: bugtracker-auth:{{ artifacts_release_id }}
+    command:
+    - --config
+    - /app/configs/auth.yaml
+    volumes:
+    - ./configs:/app/configs:ro
+    depends_on:
+      migrate-auth:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://localhost:8080/readyz
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    env_file:
+    - path: '{{ deployment_root }}/shared/secrets/auth.env'
+      format: raw
+    pull_policy: never
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped
+  migrate-tracker:
+    image: flyway/flyway:13.12.2
+    command:
+    - -url=jdbc:postgresql://db:5432/tracker
+    - -user=tracker
+    - -locations=filesystem:/flyway/sql
+    - -connectRetries=30
+    - -validateMigrationNaming=true
+    - -sqlMigrationPrefix=
+    - -sqlMigrationSeparator=_
+    - -cleanDisabled=true
+    - migrate
+    volumes:
+    - ./migrations/tracker:/flyway/sql:ro
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    env_file:
+    - path: '{{ deployment_root }}/shared/secrets/migrate-tracker.env'
+      format: raw
+    pull_policy: never
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  tracker:
+    image: bugtracker-tracker:{{ artifacts_release_id }}
+    command:
+    - --config
+    - /app/configs/tracker.yaml
+    volumes:
+    - ./configs:/app/configs:ro
+    depends_on:
+      migrate-tracker:
+        condition: service_completed_successfully
+      auth:
+        condition: service_healthy
+      objects:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://localhost:8080/readyz
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    env_file:
+    - path: '{{ deployment_root }}/shared/secrets/tracker.env'
+      format: raw
+    pull_policy: never
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped
+  migrate-notifications:
+    image: flyway/flyway:13.12.2
+    command:
+    - -url=jdbc:postgresql://db:5432/notifications
+    - -user=notifications
+    - -locations=filesystem:/flyway/sql
+    - -connectRetries=30
+    - -validateMigrationNaming=true
+    - -sqlMigrationPrefix=
+    - -sqlMigrationSeparator=_
+    - -cleanDisabled=true
+    - migrate
+    volumes:
+    - ./migrations/notifications:/flyway/sql:ro
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    env_file:
+    - path: '{{ deployment_root }}/shared/secrets/migrate-notifications.env'
+      format: raw
+    pull_policy: never
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  notifications:
+    image: bugtracker-notifications:{{ artifacts_release_id }}
+    command:
+    - --config
+    - /app/configs/notifications.yaml
+    volumes:
+    - ./configs:/app/configs:ro
+    depends_on:
+      migrate-notifications:
+        condition: service_completed_successfully
+      auth:
+        condition: service_healthy
+      tracker:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://localhost:8080/readyz
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    env_file:
+    - path: '{{ deployment_root }}/shared/secrets/notifications.env'
+      format: raw
+    pull_policy: never
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped
+  web:
+    image: bugtracker-web:{{ artifacts_release_id }}
+    depends_on:
+      auth:
+        condition: service_healthy
+      tracker:
+        condition: service_healthy
+      notifications:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - bun
+      - -e
+      - const r=await fetch('http://localhost:3000/login'); process.exit(r.ok?0:1)
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    env_file: []
+    pull_policy: never
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped
+  proxy:
+    image: traefik:v3.7.16
+    volumes:
+    - ./traefik:/etc/traefik:ro
+    - traefik-data:/data
+    depends_on:
+      web:
+        condition: service_healthy
+    env_file: []
+    pull_policy: never
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped
+    ports:
+    - 80:80
+    - 443:443
+volumes:
+  service-postgres-data:
+    name: '{{ compose_project }}-service-postgres-data'
+  service-object-data:
+    name: '{{ compose_project }}-service-object-data'
+  traefik-data:
+    name: '{{ compose_project }}-traefik-data'
+networks:
+  default:
+    ipam:
+      config:
+      - subnet: '{{ docker_subnet }}'

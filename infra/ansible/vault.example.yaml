@@ -1,0 +1,11 @@
+vault_postgres_password: replace-with-a-unique-random-secret-at-least-32-characters
+vault_auth_database_password: replace-with-a-unique-random-secret-at-least-32-characters
+vault_tracker_database_password: replace-with-a-unique-random-secret-at-least-32-characters
+vault_notifications_database_password: replace-with-a-unique-random-secret-at-least-32-characters
+vault_jwt_secret: replace-with-a-unique-random-secret-at-least-32-characters
+vault_tracker_auth_key: replace-with-a-unique-random-secret-at-least-32-characters
+vault_notifications_auth_key: replace-with-a-unique-random-secret-at-least-32-characters
+vault_notifications_tracker_key: replace-with-a-unique-random-secret-at-least-32-characters
+vault_tracker_notifications_key: replace-with-a-unique-random-secret-at-least-32-characters
+vault_s3_access_key: replace-with-a-unique-random-secret-at-least-32-characters
+vault_s3_secret_key: replace-with-a-unique-random-secret-at-least-32-characters

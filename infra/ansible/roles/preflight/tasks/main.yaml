@@ -1,0 +1,94 @@
+- name: Require a single Ubuntu amd64 VPS
+  ansible.builtin.assert:
+    that:
+      - groups["bugtracker"] | length == 1
+      - ansible_facts["distribution"] == "Ubuntu"
+      - ansible_facts["distribution_version"] == "24.04"
+      - ansible_facts["architecture"] == "x86_64"
+      - image_platform == "linux/amd64"
+      - deployment_root is match("^/[A-Za-z0-9_/-]+$")
+      - compose_project is match("^[a-z0-9][a-z0-9_-]+$")
+    fail_msg: Expected one Ubuntu 24.04 amd64 VPS and safe deployment paths.
+- name: Validate the public IPv4 address
+  ansible.builtin.command:
+    argv:
+      - '{{ ansible_playbook_python }}'
+      - -c
+      - import ipaddress,sys; a=ipaddress.ip_address(sys.argv[1]); assert a.version==4 and a.is_global, "A public
+        IPv4 is required"
+      - '{{ public_ipv4 }}'
+  delegate_to: localhost
+  become: false
+  changed_when: false
+- name: Require production secrets from Ansible Vault
+  ansible.builtin.assert:
+    that:
+      - item.value is string
+      - item.value | length >= 32
+      - not item.value.startswith("replace-")
+      - '"\n" not in item.value and "\r" not in item.value'
+    fail_msg: Create and encrypt inventory/group_vars/bugtracker/vault.yaml from vault.example.yaml.
+  no_log: true
+  loop:
+    - key: vault_postgres_password
+      value: '{{ vault_postgres_password | default("") }}'
+    - key: vault_auth_database_password
+      value: '{{ vault_auth_database_password | default("") }}'
+    - key: vault_tracker_database_password
+      value: '{{ vault_tracker_database_password | default("") }}'
+    - key: vault_notifications_database_password
+      value: '{{ vault_notifications_database_password | default("") }}'
+    - key: vault_jwt_secret
+      value: '{{ vault_jwt_secret | default("") }}'
+    - key: vault_tracker_auth_key
+      value: '{{ vault_tracker_auth_key | default("") }}'
+    - key: vault_notifications_auth_key
+      value: '{{ vault_notifications_auth_key | default("") }}'
+    - key: vault_notifications_tracker_key
+      value: '{{ vault_notifications_tracker_key | default("") }}'
+    - key: vault_tracker_notifications_key
+      value: '{{ vault_tracker_notifications_key | default("") }}'
+    - key: vault_s3_access_key
+      value: '{{ vault_s3_access_key | default("") }}'
+    - key: vault_s3_secret_key
+      value: '{{ vault_s3_secret_key | default("") }}'
+  loop_control:
+    label: '{{ item.key }}'
+- name: Check the local Docker engine
+  ansible.builtin.command:
+    argv:
+      - docker
+      - info
+      - --format
+      - '{{ "{{.ServerVersion}}" }}'
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  register: preflight_docker_version
+- name: Require Docker platform-aware archive support
+  ansible.builtin.assert:
+    that:
+      - preflight_docker_version.stdout is version("28.0", ">=")
+    fail_msg: Docker Engine 28 or newer is required to export linux/amd64 image archives.
+- name: Check local Buildx
+  ansible.builtin.command:
+    argv:
+      - docker
+      - buildx
+      - version
+  delegate_to: localhost
+  become: false
+  changed_when: false
+- name: Resolve the nip.io hostname
+  ansible.builtin.command:
+    argv:
+      - getent
+      - ahostsv4
+      - '{{ public_hostname }}'
+  register: preflight_nip_resolution
+  changed_when: false
+- name: Verify nip.io resolves to this VPS
+  ansible.builtin.assert:
+    that:
+      - public_ipv4 in preflight_nip_resolution.stdout
+    fail_msg: nip.io must resolve to the configured public IPv4.
