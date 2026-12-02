@@ -129,15 +129,8 @@ function ChangeValue({ value }: { value: unknown }) {
   );
 }
 
-export function Activity({
-  ticketId,
-  kind,
-}: {
-  ticketId: string;
-  kind: "history" | "attempts" | "cycles" | "attachments";
-}) {
+function AttachmentsActivity({ ticketId }: { ticketId: string }) {
   const team = useTeam();
-  const members = useMembers();
   const files = useQuery({
     queryKey: ["team", team.id, "tickets", ticketId, "attachments"],
     queryFn: ({ signal }) =>
@@ -145,8 +138,41 @@ export function Activity({
         `${teamPath(team.id)}/tickets/${ticketId}/attachments?include_removed=true`,
         { signal },
       ),
-    enabled: kind === "attachments",
   });
+  return (
+    <Card>
+      {files.isPending ? (
+        <Loading />
+      ) : files.error ? (
+        <ErrorMessage error={files.error} />
+      ) : files.data.items.length ? (
+        <FileList files={files.data.items} teamId={team.id} ticketId={ticketId} />
+      ) : (
+        <EmptyState title="Вложений нет" />
+      )}
+    </Card>
+  );
+}
+
+type TimelineKind = "history" | "attempts" | "cycles";
+
+export function Activity({
+  ticketId,
+  kind,
+}: {
+  ticketId: string;
+  kind: TimelineKind | "attachments";
+}) {
+  return kind === "attachments" ? (
+    <AttachmentsActivity ticketId={ticketId} />
+  ) : (
+    <TimelineActivity ticketId={ticketId} kind={kind} />
+  );
+}
+
+function TimelineActivity({ ticketId, kind }: { ticketId: string; kind: TimelineKind }) {
+  const team = useTeam();
+  const members = useMembers();
   const query = useInfiniteQuery({
     queryKey: ["team", team.id, "tickets", ticketId, kind],
     initialPageParam: undefined as number | undefined,
@@ -156,22 +182,7 @@ export function Activity({
         { signal },
       ),
     getNextPageParam: (page) => page.next_cursor,
-    enabled: kind !== "attachments",
   });
-  if (kind === "attachments")
-    return (
-      <Card>
-        {files.isPending ? (
-          <Loading />
-        ) : files.error ? (
-          <ErrorMessage error={files.error} />
-        ) : files.data.items.length ? (
-          <FileList files={files.data.items} teamId={team.id} ticketId={ticketId} />
-        ) : (
-          <EmptyState title="Вложений нет" />
-        )}
-      </Card>
-    );
   if (query.isPending) return <Loading />;
   if (query.error) return <ErrorMessage error={query.error} />;
   const pages = query.data.pages;

@@ -26,6 +26,7 @@ import {
 import { useNavigation } from "@/shared/ui/unsaved";
 import { useMembers, useTeam, memberName } from "@/features/teams/context";
 import { useProjects } from "@/features/projects/queries";
+import { QueueFilter } from "./queue-filter";
 import s from "./tickets.module.css";
 
 function Results({ search }: { search: string }) {
@@ -185,52 +186,44 @@ export function TicketQueue() {
         </div>
         <div className={s.filters}>
           <Field label="Проект">
-            <select
-              key={projects.data?.length ?? 0}
+            <QueueFilter
               name="project_id"
               defaultValue={params.get("project_id") ?? ""}
-            >
-              <option value="">Все проекты</option>
-              {projects.data?.map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.name}
-                </option>
-              ))}
-            </select>
+              allLabel="Все проекты"
+              options={projects.data?.map(({ id, name }) => [id, name]) ?? []}
+            />
           </Field>
           <Field label="Статус">
-            <select name="status" defaultValue={params.get("status") ?? ""}>
-              <option value="">Все статусы</option>
-              {Object.entries(statuses).map(([key, value]) => (
-                <option key={key} value={key}>
-                  {value}
-                </option>
-              ))}
-            </select>
+            <QueueFilter
+              name="status"
+              defaultValue={params.get("status") ?? ""}
+              allLabel="Все статусы"
+              options={Object.entries(statuses)}
+            />
           </Field>
           <Field label="Приоритет">
-            <select name="priority" defaultValue={params.get("priority") ?? ""}>
-              <option value="">Все приоритеты</option>
-              {Object.entries(priorities).map(([key, value]) => (
-                <option key={key} value={key}>
-                  {value}
-                </option>
-              ))}
-            </select>
+            <QueueFilter
+              name="priority"
+              defaultValue={params.get("priority") ?? ""}
+              allLabel="Все приоритеты"
+              options={Object.entries(priorities)}
+            />
           </Field>
           <Field label="Исполнитель">
-            <select name="assignee_id" defaultValue={params.get("assignee_id") ?? ""}>
-              <option value="">Любой исполнитель</option>
-              <option value="unassigned">Не назначен</option>
-              {members.data?.items
-                .filter((m) => m.active)
-                .map((member) => (
-                  <option key={member.user_id} value={member.user_id}>
-                    {member.name}
-                    {member.user_id === profile?.id ? " (я)" : ""}
-                  </option>
-                ))}
-            </select>
+            <QueueFilter
+              name="assignee_id"
+              defaultValue={params.get("assignee_id") ?? ""}
+              allLabel="Любой исполнитель"
+              options={[
+                ["unassigned", "Не назначен"],
+                ...(members.data?.items
+                  .filter((member) => member.active)
+                  .map<[string, string]>((member) => [
+                    member.user_id,
+                    member.name + (member.user_id === profile?.id ? " (я)" : ""),
+                  ]) ?? []),
+              ]}
+            />
           </Field>
           <Field label="Срок с">
             <input

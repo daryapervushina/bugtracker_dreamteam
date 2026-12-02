@@ -12,6 +12,68 @@
   gap: 16px;
   margin-bottom: 20px;
 }
+.filterTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: start;
+}
+.filterTrigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.filterTrigger:hover {
+  border-color: #b6c1d9;
+}
+.filterTrigger[data-state="open"] {
+  border-color: var(--primary);
+}
+.filterChevron {
+  color: #59657b;
+}
+.filterTrigger[data-state="open"] .filterChevron {
+  color: var(--primary);
+  transform: rotate(180deg);
+}
+.filterMenu {
+  z-index: 110;
+  width: var(--radix-dropdown-menu-trigger-width);
+  min-width: min(180px, var(--radix-dropdown-menu-content-available-width));
+  max-width: var(--radix-dropdown-menu-content-available-width);
+  max-height: min(280px, var(--radix-dropdown-menu-content-available-height));
+  overflow: auto;
+  padding: 5px;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgb(23 34 70 / 16%);
+}
+.filterOption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 8px;
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  outline: none;
+}
+.filterOption[data-state="checked"] {
+  color: var(--primary);
+  font-weight: 550;
+}
+.filterOption[data-highlighted] {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.filterCheck {
+  display: flex;
+}
 .filterBottom {
   display: flex;
   gap: 20px;
@@ -207,6 +269,9 @@
   }
   .filters {
     gap: 12px;
+  }
+  .filterOption {
+    min-height: 44px;
   }
   .desktopTable {
     display: none;
