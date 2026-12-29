@@ -5,7 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
-import { clearAuth, request } from "@/shared/api/client";
+import { ApiError, clearAuth, request } from "@/shared/api/client";
 import { useSession } from "@/shared/auth/session";
 import { serverErrors } from "@/shared/lib/forms";
 import { Alert, Button, Card, ErrorMessage, Field, PageHeader, ui } from "@/shared/ui";
@@ -43,6 +43,12 @@ export function AccountProfile() {
     },
     retry: false,
   });
+
+  const currentPasswordError =
+    command.error instanceof ApiError &&
+    command.error.code === "validation_failed" &&
+    Boolean(command.error.fields.current_password);
+
   return (
     <>
       <PageHeader title="Мой профиль" />
@@ -72,8 +78,8 @@ export function AccountProfile() {
           >
             <h2>Изменение пароля</h2>
             <Alert info>Все сеансы будут завершены.</Alert>
-            <ErrorMessage error={command.error} />
-            <Field label="Текущий пароль" error={form.formState.errors.current_password?.message}>
+            {!currentPasswordError && <ErrorMessage error={command.error} />}
+            <Field label="Текущий пароль" error={form.formState.errors.current_password?.message || (currentPasswordError ? "Неверный текущий пароль" : undefined)}>
               <input
                 type="password"
                 autoComplete="current-password"

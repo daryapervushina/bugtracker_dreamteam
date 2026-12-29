@@ -5,6 +5,7 @@ import (
 
 	"bugtracker/auth/internal/application"
 	"bugtracker/auth/internal/application/ports"
+	"bugtracker/auth/internal/domain"
 )
 
 type ChangePassword struct {
@@ -22,7 +23,7 @@ func (s ChangePassword) Execute(ctx context.Context, p ports.Principal, current,
 	}
 
 	if !s.Security.CheckPassword(u.PasswordHash, current) {
-		return application.Unauthorized()
+		return domain.Invalid("current_password", "Неверный текущий пароль")
 	}
 
 	hash, err := s.Security.HashPassword(next)
