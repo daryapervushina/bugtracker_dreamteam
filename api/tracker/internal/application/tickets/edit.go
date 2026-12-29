@@ -21,7 +21,18 @@ func (s Edit) Execute(ctx context.Context, p ports.Principal, team, id, key stri
 			return nil, domain.Forbidden()
 		}
 
-		if err := t.Edit(in.Domain()); err != nil {
+		data := in.Domain()
+
+		deadlineChanged := (data.Deadline == nil) != (t.Data.Deadline == nil)
+		if data.Deadline != nil && t.Data.Deadline != nil {
+			deadlineChanged = !data.Deadline.Equal(*t.Data.Deadline)
+		}
+
+		if deadlineChanged && data.Deadline != nil && data.Deadline.Before(now) {
+			return nil, domain.Invalid("deadline", "Плановый срок не может быть в прошлом")
+		}
+
+		if err := t.Edit(data); err != nil {
 			return nil, err
 		}
 

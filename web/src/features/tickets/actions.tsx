@@ -7,7 +7,7 @@ import { request, teamPath } from "@/shared/api/client";
 import { useCommand } from "@/shared/api/use-command";
 import type { Ticket } from "@/shared/api/types";
 import { serverErrors } from "@/shared/lib/forms";
-import { toUTC } from "@/shared/lib/dates";
+import { toUTC, validateFutureDeadline } from "@/shared/lib/dates";
 import { Alert, Button, Dialog, ErrorMessage, Field, ui } from "@/shared/ui";
 import { useNavigation, useUnsavedChanges } from "@/shared/ui/unsaved";
 import { useTeam, useMembers } from "@/features/teams/context";
@@ -277,8 +277,16 @@ export function TicketAction({
                 {...form.register("reason", { required: "Укажите причину", maxLength: 5000 })}
               />
             </Field>
-            <Field label="Новый плановый срок">
-              <input type="datetime-local" {...form.register("deadline")} />
+            <Field
+              label="Новый плановый срок"
+              error={form.formState.errors.deadline?.message}
+            >
+            <input
+              type="datetime-local"
+              {...form.register("deadline", {
+                validate: (value) => validateFutureDeadline(value, team.time_zone),
+              })}
+            />
             </Field>
             <Field label="Обоснование плана">
               <textarea {...form.register("planning_reason", { maxLength: 5000 })} />

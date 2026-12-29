@@ -39,6 +39,11 @@ func (s Create) Execute(ctx context.Context, p ports.Principal, team, project, k
 			return nil, err
 		}
 
+		now := s.Now()
+			if data.Deadline != nil && data.Deadline.Before(now) {
+				return nil, domain.Invalid("deadline", "Плановый срок не может быть в прошлом")
+		}
+
 		if assignee != nil {
 			if err := targetMember(ctx, r, team, *assignee, false); err != nil {
 				return nil, err
@@ -50,7 +55,6 @@ func (s Create) Execute(ctx context.Context, p ports.Principal, team, project, k
 			return nil, err
 		}
 
-		now := s.Now()
 		ticket := domain.Ticket{
 			ID:         application.NewID(),
 			TeamID:     team,

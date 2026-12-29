@@ -21,6 +21,10 @@ func (s Reopen) Execute(ctx context.Context, p ports.Principal, team, id, key st
 			return nil, domain.Forbidden()
 		}
 
+		if in.Deadline != nil && in.Deadline.Before(now) {
+			return nil, domain.Invalid("deadline", "Плановый срок не может быть в прошлом")
+		}
+
 		return nil, t.Reopen(domain.Cycle{
 			ID:             application.NewID(),
 			OpenedAt:       now,

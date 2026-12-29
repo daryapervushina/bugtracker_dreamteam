@@ -11,7 +11,7 @@ import { apiResponse, request, teamPath } from "@/shared/api/client";
 import { useCommand } from "@/shared/api/use-command";
 import type { Attachment, Ticket } from "@/shared/api/types";
 import { serverErrors } from "@/shared/lib/forms";
-import { toLocalInput, toUTC } from "@/shared/lib/dates";
+import { toLocalInput, toUTC, validateFutureDeadline } from "@/shared/lib/dates";
 import { priorities } from "@/shared/lib/labels";
 import {
   ActionLink,
@@ -160,12 +160,27 @@ function Editor({ initial: source }: { initial?: Ticket }) {
       <form
         className={ui.form}
         onSubmit={form.handleSubmit(async (values) => {
-          try {
-            await command.mutateAsync(values);
-          } catch (error) {
-            serverErrors(error, form.setError);
+          if (
+            !initial ||
+              values.deadline !== toLocalInput(initial.deadline, team.time_zone)
+          ) {
+            const deadlineError = validateFutureDeadline(values.deadline, team.time_zone);
+
+          if (deadlineError !== true) {
+            form.setError("deadline", {
+              type: "validate",
+              message: deadlineError,
+            });
+            return;
           }
-        })}
+        }
+
+        try {
+          await command.mutateAsync(values);
+       } catch (error) {
+          serverErrors(error, form.setError);
+      }
+    })}
         noValidate
       >
         <ErrorMessage error={command.error} />
