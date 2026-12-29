@@ -44,7 +44,7 @@ func (s *Handler) Stream(w http.ResponseWriter, r *http.Request) {
 			return dto.NotificationPage{}, err
 		}
 
-		return s.App.Notifications.Execute(ctx, p, team, cursor, true, 100)
+		return s.App.Notifications.Execute(ctx, p, team, cursor, true, false, 100)
 	}
 	page, e := fetch()
 	if e != nil {

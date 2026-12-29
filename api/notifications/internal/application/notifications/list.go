@@ -13,7 +13,7 @@ type List struct {
 	Access     ports.Access
 }
 
-func (s List) Execute(ctx context.Context, p ports.Principal, team string, cursor int64, forward bool, limit int) (dto.NotificationPage, error) {
+func (s List) Execute(ctx context.Context, p ports.Principal, team string, cursor int64, forward, unreadOnly bool, limit int) (dto.NotificationPage, error) {
 	out := dto.NotificationPage{Items: []dto.NotificationView{}}
 	if err := s.Access.Authorize(ctx, p, team); err != nil {
 		return out, err
@@ -26,7 +26,7 @@ func (s List) Execute(ctx context.Context, p ports.Principal, team string, curso
 	if forward && cursor > head {
 		return out, domain.Invalid("Last-Event-ID", "Курсор находится в будущем")
 	}
-	rows, err := s.Repository.Notifications(ctx, team, p.UserID, cursor, forward, limit+1)
+	rows, err := s.Repository.Notifications(ctx, team, p.UserID, cursor, forward, unreadOnly, limit+1)
 	if err != nil {
 		return out, err
 	}
