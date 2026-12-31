@@ -2970,6 +2970,7 @@ export interface operations {
   listNotifications: {
     parameters: {
       query?: {
+        unread_only?: boolean;
         limit?: number;
         cursor?: number;
       };

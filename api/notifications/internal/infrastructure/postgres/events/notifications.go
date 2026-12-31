@@ -25,8 +25,12 @@ func (r *Repository) Notify(ctx context.Context, v dto.NotificationView) error {
 	return r.Signal(ctx, ports.Signal{Kind: "notifications", TeamID: v.TeamID, UserID: v.UserID})
 }
 
-func (r *Repository) Notifications(ctx context.Context, team, user string, cursor int64, forward bool, limit int) ([]dto.NotificationView, error) {
+func (r *Repository) Notifications(ctx context.Context, team, user string, cursor int64, forward, unreadOnly bool, limit int) ([]dto.NotificationView, error) {
 	b := db.Builder.Select("id::text", "team_id::text", "user_id::text", "ticket_id::text", "event_id::text", "sequence", "kind", "message", "created_at", "read_at").From("notifications").Where(sq.Eq{"team_id": team, "user_id": user}).Limit(uint64(limit))
+
+	if unreadOnly {
+		b = b.Where(sq.Eq{"read_at": nil})
+	}
 
 	if forward {
 		b = b.Where(sq.Gt{"sequence": cursor}).OrderBy("sequence ASC")

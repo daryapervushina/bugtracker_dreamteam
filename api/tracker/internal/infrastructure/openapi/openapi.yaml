@@ -2722,6 +2722,11 @@ paths:
       description: ""
       operationId: listNotifications
       parameters:
+        - in: query
+          name: unread_only
+          required: false
+          schema:
+            type: boolean
         - in: path
           name: teamID
           required: true

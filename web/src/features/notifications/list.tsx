@@ -26,11 +26,11 @@ export function Notifications() {
   const cache = useQueryClient();
   const [unread, setUnread] = useState(false);
   const query = useInfiniteQuery({
-    queryKey: ["team", team.id, "notifications", "list"],
+    queryKey: ["team", team.id, "notifications", "list", unread],
     initialPageParam: undefined as number | undefined,
     queryFn: ({ pageParam, signal }) =>
       request<NotificationPage>(
-        `${teamPath(team.id)}/notifications?limit=20${pageParam ? `&cursor=${pageParam}` : ""}`,
+        `${teamPath(team.id)}/notifications?limit=20${unread ? "&unread_only=true" : ""}${pageParam ? `&cursor=${pageParam}` : ""}`,
         { signal },
       ),
     getNextPageParam: (page) => page.next_cursor,
@@ -67,7 +67,6 @@ export function Notifications() {
           <>
             {query.data.pages
               .flatMap((page) => page.items)
-              .filter((item) => !unread || !item.read_at)
               .map((item) => (
                 <Card key={item.id}>
                   <div className={s.item} data-unread={!item.read_at}>
