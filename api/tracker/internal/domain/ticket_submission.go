@@ -13,8 +13,10 @@ func (t *Ticket) Submit(a Attempt) error {
 		return Invalid("links", "Нужна хотя бы одна ссылка на исправление")
 	}
 
-	for _, l := range a.Links {
-		if err := l.Validate(); err != nil {
+	for i, l := range a.Links {
+		field := FieldName("links", i) + ".url"
+
+		if err := l.Validate(field); err != nil {
 			return err
 		}
 	}

@@ -35,8 +35,8 @@ type ChangeLink struct {
 	Kind, URL string
 }
 
-func (l ChangeLink) Validate() error {
-	if err := HTTPS(l.URL, "links"); err != nil {
+func (l ChangeLink) Validate(field string) error {
+	if err := HTTPS(l.URL, field); err != nil {
 		return err
 	}
 
@@ -45,7 +45,7 @@ func (l ChangeLink) Validate() error {
 		return nil
 	}
 
-	return Invalid("links", "Нужна ссылка на конкретный commit, MR или PR с соответствующим типом")
+	return Invalid(field, "Нужна ссылка на конкретный commit, MR или PR с соответствующим типом")
 }
 
 type (

@@ -234,8 +234,13 @@
   display: grid;
   grid-template-columns: 110px minmax(0, 1fr) auto;
   gap: 10px;
-  align-items: end;
+  align-items: start;
 }
+
+.linkRow > button {
+  margin-top: 22px;
+}
+
 .mobileCards {
   display: none;
 }
@@ -301,5 +306,8 @@
   }
   .linkRow {
     grid-template-columns: 1fr;
+  }
+  .linkRow > button {
+    margin-top: 0;
   }
 }

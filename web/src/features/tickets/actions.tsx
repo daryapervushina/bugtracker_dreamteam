@@ -185,7 +185,14 @@ export function TicketAction({
             {links.fields.map((link, index) => (
               <div className={s.linkRow} key={link.id}>
                 <Field label="Тип">
-                  <select {...form.register(`links.${index}.kind`)}>
+                  <select
+                    {...form.register(`links.${index}.kind`, {
+                      onChange: () => {
+                        form.clearErrors(`links.${index}.url`);
+                        command.reset();
+                    },
+                  })}
+                  >
                     <option value="COMMIT">Коммит</option>
                     <option value="MR_PR">MR / PR</option>
                   </select>
@@ -197,6 +204,10 @@ export function TicketAction({
                   <input
                     type="url"
                     {...form.register(`links.${index}.url`, {
+                      onChange: () => {
+                        form.clearErrors(`links.${index}.url`);
+                        command.reset();
+                    },
                       required: "Добавьте ссылку",
                       validate: (value) => {
                         try {
