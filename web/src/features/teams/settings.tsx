@@ -43,25 +43,42 @@ function MetadataForm({ initial }: { initial: Team }) {
   const { reload } = useSession();
   const cache = useQueryClient();
   const [revision, setRevision] = useState(initial.revision);
+  const [savedMetadata, setSavedMetadata] = useState<TeamValues>({
+  name: initial.name,
+  time_zone: initial.time_zone,
+});
   const form = useForm<TeamValues>({
     resolver: zodResolver(metadata),
     defaultValues: { name: initial.name, time_zone: initial.time_zone },
   });
+
+  const metadataUnchanged =
+    team.name === savedMetadata.name &&
+    team.time_zone === savedMetadata.time_zone;
+
+  const effectiveRevision =
+    team.revision > revision && metadataUnchanged
+      ? team.revision
+      : revision;
   useUnsavedChanges(form.formState.isDirty);
   const command = useCommand(
     (values: TeamValues, key: string) =>
       request<Team>(teamPath(team.id), {
         method: "PUT",
-        body: { ...values, expected_revision: revision },
+        body: { ...values, expected_revision: effectiveRevision },
         key,
       }),
     async (updated) => {
       setRevision(updated.revision);
+      setSavedMetadata({
+        name: updated.name,
+        time_zone: updated.time_zone,
+      });
       form.reset({ name: updated.name, time_zone: updated.time_zone });
       await cache.invalidateQueries({ queryKey: ["team", team.id] });
       await reload();
     },
-    revision,
+    effectiveRevision,
   );
   return (
     <form
@@ -77,7 +94,7 @@ function MetadataForm({ initial }: { initial: Team }) {
     >
       <h2>Общие настройки</h2>
       <ErrorMessage error={command.error} />
-      {team.revision !== revision && (
+      {team.revision > effectiveRevision && (
         <Alert info>
           Команда изменена.{" "}
           <Button
@@ -85,6 +102,10 @@ function MetadataForm({ initial }: { initial: Team }) {
             variant="ghost"
             onClick={() => {
               form.reset({ name: team.name, time_zone: team.time_zone });
+              setSavedMetadata({
+                name: team.name,
+                time_zone: team.time_zone,
+          });
               setRevision(team.revision);
             }}
           >
@@ -100,7 +121,7 @@ function MetadataForm({ initial }: { initial: Team }) {
           <Button
             type="submit"
             loading={command.isPending}
-            disabled={!form.formState.isDirty || team.revision !== revision}
+            disabled={!form.formState.isDirty || team.revision > effectiveRevision}
           >
             Сохранить изменения
           </Button>
